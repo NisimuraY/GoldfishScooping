@@ -41,18 +41,18 @@ void Player::Update()
 
 	if (Input::IsKey(DIK_S))
 	{
-		while (1) {
-			transform_.position_.y -= 0.2 * cosf(ScPosY);
-			transform_.rotate_.x += cosf(ScPosY);
-			ScPosY += 0.1f;
-			if (ScPosY >= 3.0f)
-			{
-				ScPosY = 0.0f;
-				transform_.position_.y = 0.2 * cosf(ScPosY) + 3.5f;
-				transform_.rotate_.x = cosf(ScPosY);
-				break;
-			}
+
+		transform_.position_.y -= 0.2 * cosf(ScPosY);
+		transform_.rotate_.x += cosf(ScPosY);
+		ScPosY += 0.1f;
+		if (ScPosY >= 3.0f)
+		{
+			ScPosY = 0.0f;
+			transform_.position_.y = 0.2 * cosf(ScPosY) + 3.5f;
+			transform_.rotate_.x = cosf(ScPosY);
+
 		}
+
 	}
 }
 
