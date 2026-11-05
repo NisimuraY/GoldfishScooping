@@ -1,4 +1,8 @@
 #include "PlayScene.h"
+#include "Player.h"
+#include "Fish.h"
+#include "Aquariumtank.h"
+#include "Engine//Camera.h"
 
 //コンストラクタ
 PlayScene::PlayScene(GameObject * parent)
@@ -9,6 +13,12 @@ PlayScene::PlayScene(GameObject * parent)
 //初期化
 void PlayScene::Initialize()
 {
+	Player* pPlayer = Instantiate<Player>(this);
+	Fish* pFish = Instantiate <Fish>(this);
+	Aquariumtank* pAquariumtank = Instantiate <Aquariumtank>(this);
+
+	Camera::SetPosition({ 0,20,-10 });
+	Camera::SetTarget({ 0,0,0 });
 }
 
 //更新
