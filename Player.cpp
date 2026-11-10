@@ -103,6 +103,11 @@ void Player::Update()
 			ScPosY += 0.1f;
 		}
 
+		if (ScPosY <= PI / 2 && !(Input::IsKey(DIK_A)))
+		{
+			ScPosY += PI / 2;
+		}
+
 		if (ScPosY >= PI)
 		{
 			ScPosY = 0.0f;
