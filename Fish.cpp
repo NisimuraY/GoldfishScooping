@@ -9,6 +9,8 @@ Fish::Fish(GameObject* parent)
 void Fish::Initialize()
 {
 	hModel_ = Model::Load("Fish.fbx");
+	SphereCollider* collision = new SphereCollider(XMFLOAT3(0, 0.6, 0), 0.6f);
+	AddCollider(collision);
 	transform_.position_ = { 0.0f,2.0f,0.0f };
 }
 
