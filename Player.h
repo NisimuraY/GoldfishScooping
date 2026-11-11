@@ -21,4 +21,6 @@ public:
 	void Release() override;
 private:
 	int hModel_;
+	int camType_;
+	void SetFixedCam();//固定カメラの処理
 };
