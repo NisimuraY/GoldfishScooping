@@ -10,7 +10,7 @@ void Aquariumtank::Initialize()
 {
 	hModel_ = Model::Load("Aquariumtank.fbx");
 	transform_.position_ = { 0.0f,0.0f,0.0f };
-	transform_.scale_ = { 0.5f,0.5f,0.5f };
+	transform_.scale_ = { 60.0f,3.0f,45.0f };
 }
 
 void Aquariumtank::Update()

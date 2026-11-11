@@ -22,6 +22,7 @@ namespace
 	{
 		FIXED_CAM,
 		TPS_CAM,
+		TPS_CAMROT,
 		CAM_TYPE_MAX
 	};
 
@@ -45,7 +46,7 @@ Player::Player(GameObject* parent)
 void Player::Initialize()
 {
 	hModel_ = Model::Load("Poi.fbx");
-	transform_.position_ = { 2.0f,3.5f,-2.0f };
+	transform_.position_ = { 2.0f,3.8f,-2.0f };
 	transform_.rotate_ = { 0.0f,-45.0f,0.0f };
 }
 
@@ -63,13 +64,41 @@ void Player::Update()
 	switch (camType_)
 	{
 	case TPS_CAM:
+	{
 		//三人称視点カメラ
-		XMFLOAT3 camPos = transform_.position_;//タンクの位置をカメラの位置にする
+		XMFLOAT3 camPos = { transform_.position_.x - 6.0f,
+							transform_.position_.y + 3.0f,
+							transform_.position_.z + 5.0f };//ポイの位置をカメラの位置にする
+
 		camPos.y = camPos.y + TPS_CAM_HEIGHT_BIAS;
 		camPos.z = camPos.z - TPS_CAM_BACK_BIAS;
+		Camera::SetPosition(camPos);//カメラの位置をポイの位置にする
+		Camera::SetTarget(XMFLOAT3{
+							transform_.position_.x - 6.0f,
+							transform_.position_.y,
+							transform_.position_.z + 5.0f });//カメラの位置をポイの位置にする
+	}
+	break;
+
+	case TPS_CAMROT:
+	{
+		//三人称視点(回転)カメラ
+		XMFLOAT3 camPos = { transform_.position_.x,
+							transform_.position_.y,
+							transform_.position_.z};//ポイの位置をカメラの位置にする
+
+		XMVECTOR vCAM = { -6.0f,3.0f,5.0f,0.0f };//カメラの位置をタンクの位置より少し後ろにする
+
+		vCAM = XMVector3TransformCoord(vCAM, matRot);//タンクの回転をカメラに反映させる
+		XMStoreFloat3(&camPos, vPos + vCAM);//カメラの位置をタンクの位置に反映させる
 		Camera::SetPosition(camPos);//カメラの位置をタンクの位置にする
-		Camera::SetTarget(transform_.position_);
-		break;
+
+		Camera::SetTarget(XMFLOAT3{
+					transform_.position_.x -6.0f,
+					transform_.position_.y +3.0f,
+					transform_.position_.z +5.0f  });//カメラの位置をポイの位置にする
+	}
+	break;
 
 	case FIXED_CAM:
 		//固定カメラ
@@ -97,6 +126,9 @@ void Player::Update()
 			transform_.position_.z -= 0.2f;
 		}
 	}
+
+	if (Input::IsKey(DIK_Z))transform_.rotate_.y -= 2.0f;
+	if (Input::IsKey(DIK_X))transform_.rotate_.y += 2.0f;
 
 	// 待機中（PLAYER_IDLE）のときだけアクションを開始できるようにする
 	if (pstate == PLAYER_STATE::PLAYER_IDLE)
@@ -168,5 +200,5 @@ void Player::Release()
 void Player::SetFixedCam()
 {
 	Camera::SetTarget(XMFLOAT3(0, 0, 0));
-	Camera::SetPosition(XMFLOAT3(0, 20, -10));
+	Camera::SetPosition(XMFLOAT3(0, 25, -20));
 }
