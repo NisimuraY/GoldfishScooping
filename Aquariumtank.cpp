@@ -8,9 +8,9 @@ Aquariumtank::Aquariumtank(GameObject* parent)
 
 void Aquariumtank::Initialize()
 {
-	//hModel_ = Model::Load("Aquariumtank.fbx");
-	//transform_.position_ = { 0.0f,0.0f,0.0f };
-	//transform_.scale_ = { 0.5f,0.5f,0.5f };
+	hModel_ = Model::Load("Aquariumtank.fbx");
+	transform_.position_ = { 0.0f,0.0f,0.0f };
+	transform_.scale_ = { 0.5f,0.5f,0.5f };
 }
 
 void Aquariumtank::Update()
@@ -19,8 +19,8 @@ void Aquariumtank::Update()
 
 void Aquariumtank::Draw()
 {
-	//Model::SetTransform(hModel_, transform_);
-	//Model::Draw(hModel_);
+	Model::SetTransform(hModel_, transform_);
+	Model::Draw(hModel_);
 }
 
 void Aquariumtank::Release()

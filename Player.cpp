@@ -1,4 +1,5 @@
 #include "Player.h"
+#include "Engine/Camera.h"
 #include "Engine/Input.h"
 #include "Engine/Model.h"
 
@@ -12,6 +13,17 @@ namespace
 		PLAYER_STATE_MAX
 	};
 
+	XMVECTOR vFront = { 0,0,1,0 };//タンクの前方向のベクトル
+	const float moveSpeed = 0.2f;
+	const float CAM_HEIGHT_BIAS = 0.2f;//カメラの高さのバイアス
+	const float TPS_CAM_HEIGHT_BIAS = 6.0f;//三人称カメラの高さのバイアス
+	const float TPS_CAM_BACK_BIAS = 14.0;//三人称カメラの後方バイアス
+	enum CAM_TYPE
+	{
+		FIXED_CAM,
+		TPS_CAM,
+		CAM_TYPE_MAX
+	};
 
 	float ScPosY = 0.0f;
 	bool scoop = false;
@@ -26,7 +38,7 @@ namespace
 PLAYER_STATE pstate = PLAYER_STATE::PLAYER_IDLE;
 
 Player::Player(GameObject* parent)
-	:GameObject(parent), hModel_(-1)
+	:GameObject(parent), hModel_(-1), camType_(TPS_CAM)
 {
 }
 
@@ -39,6 +51,32 @@ void Player::Initialize()
 
 void Player::Update()
 {
+	XMVECTOR vPos = XMLoadFloat3(&transform_.position_);
+	XMMATRIX matRot = XMMatrixRotationY(XMConvertToRadians(transform_.rotate_.y));
+	XMVECTOR vMove = XMVector3TransformCoord(vFront, matRot);
+
+	if (Input::IsKeyDown(DIK_C))
+	{
+		camType_ = (camType_ + 1) % CAM_TYPE_MAX;
+	}
+
+	switch (camType_)
+	{
+	case TPS_CAM:
+		//三人称視点カメラ
+		XMFLOAT3 camPos = transform_.position_;//タンクの位置をカメラの位置にする
+		camPos.y = camPos.y + TPS_CAM_HEIGHT_BIAS;
+		camPos.z = camPos.z - TPS_CAM_BACK_BIAS;
+		Camera::SetPosition(camPos);//カメラの位置をタンクの位置にする
+		Camera::SetTarget(transform_.position_);
+		break;
+
+	case FIXED_CAM:
+		//固定カメラ
+		SetFixedCam();
+	}
+
+
 	// すくい動作1のときだけ移動を制限する（SCOOP2中は水中で動かせる仕様）
 	if (pstate != PLAYER_STATE::PLAYER_SCOOP)
 	{
@@ -125,4 +163,10 @@ void Player::Draw()
 
 void Player::Release()
 {
+}
+
+void Player::SetFixedCam()
+{
+	Camera::SetTarget(XMFLOAT3(0, 0, 0));
+	Camera::SetPosition(XMFLOAT3(0, 20, -10));
 }
