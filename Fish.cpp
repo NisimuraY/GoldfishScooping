@@ -9,16 +9,17 @@ Fish::Fish(GameObject* parent)
 void Fish::Initialize()
 {
 	hModel_ = Model::Load("Fish.fbx");
-	SphereCollider* collision = new SphereCollider(XMFLOAT3(0, 0.6, 0), 0.6f);
+	BoxCollider* collision = new BoxCollider(transform_.position_, XMFLOAT3{ 1.0f,0.2f,1.0f });
 	AddCollider(collision);
-	transform_.position_ = { 0.0f,2.0f,0.0f };
+	transform_.position_ = { 0.0f,3.0f,0.0f };
 }
 
 void Fish::Update()
 {
 	static float RotY = 0.0f;
-	transform_.rotate_.y += 2*cosf(RotY);
+	transform_.rotate_.y += 2 * cosf(RotY);
 	RotY += 0.1f;
+
 }
 
 void Fish::Draw()
@@ -29,4 +30,12 @@ void Fish::Draw()
 
 void Fish::Release()
 {
+}
+
+void Fish::OnCollision(GameObject* pTarget)
+{
+	if (pTarget->GetObjectName() == "Player")
+	{
+		transform_.position_.y = 5.0f;
+	}
 }

@@ -1,4 +1,5 @@
 #include "Player.h"
+#include "Fish.h"
 #include "Engine/Camera.h"
 #include "Engine/Input.h"
 #include "Engine/Model.h"
@@ -39,15 +40,25 @@ namespace
 PLAYER_STATE pstate = PLAYER_STATE::PLAYER_IDLE;
 
 Player::Player(GameObject* parent)
-	:GameObject(parent), hModel_(-1), camType_(TPS_CAM)
+	:GameObject(parent,"Player"), hModel_(-1), camType_(TPS_CAM)
 {
 }
 
 void Player::Initialize()
 {
+
 	hModel_ = Model::Load("Poi.fbx");
+	BoxCollider* collision = new BoxCollider{
+	XMFLOAT3{transform_.position_.x - 2.5f,transform_.position_.y,transform_.position_.z + 3.0f},
+	XMFLOAT3{3.0f,0.3f,3.0f} };
+	AddCollider(collision);
+
+	hModel_Owan = Model::Load("Owan.fbx");
 	transform_.position_ = { 2.0f,3.8f,-2.0f };
 	transform_.rotate_ = { 0.0f,-45.0f,0.0f };
+	transform_Owan.position_ = { -9.0f,3.8f,-3.0f };
+	transform_Owan.scale_ = { 2.0f,2.0f,2.0f };
+
 }
 
 void Player::Update()
@@ -63,23 +74,11 @@ void Player::Update()
 
 	switch (camType_)
 	{
-<<<<<<< HEAD
-
-		transform_.position_.y -= 0.2 * cosf(ScPosY);
-		transform_.rotate_.x += cosf(ScPosY);
-		ScPosY += 0.1f;
-		if (ScPosY >= 3.0f)
-		{
-			ScPosY = 0.0f;
-			transform_.position_.y = 0.2 * cosf(ScPosY) + 3.5f;
-			transform_.rotate_.x = cosf(ScPosY);
-
-=======
 	case TPS_CAM:
 	{
 		//三人称視点カメラ
 		XMFLOAT3 camPos = { transform_.position_.x - 6.0f,
-							transform_.position_.y + 3.0f,
+							transform_.position_.y + 7.0f,
 							transform_.position_.z + 5.0f };//ポイの位置をカメラの位置にする
 
 		camPos.y = camPos.y + TPS_CAM_HEIGHT_BIAS;
@@ -97,7 +96,7 @@ void Player::Update()
 		//三人称視点(回転)カメラ
 		XMFLOAT3 camPos = { transform_.position_.x,
 							transform_.position_.y,
-							transform_.position_.z};//ポイの位置をカメラの位置にする
+							transform_.position_.z };//ポイの位置をカメラの位置にする
 
 		XMVECTOR vCAM = { -6.0f,3.0f,5.0f,0.0f };//カメラの位置をタンクの位置より少し後ろにする
 
@@ -106,9 +105,9 @@ void Player::Update()
 		Camera::SetPosition(camPos);//カメラの位置をタンクの位置にする
 
 		Camera::SetTarget(XMFLOAT3{
-					transform_.position_.x -6.0f,
-					transform_.position_.y +3.0f,
-					transform_.position_.z +5.0f  });//カメラの位置をポイの位置にする
+					transform_.position_.x - 6.0f,
+					transform_.position_.y + 3.0f,
+					transform_.position_.z + 5.0f });//カメラの位置をポイの位置にする
 	}
 	break;
 
@@ -124,18 +123,22 @@ void Player::Update()
 		if (Input::IsKey(DIK_LEFT))
 		{
 			transform_.position_.x -= 0.2f;
+			transform_Owan.position_.x -= 0.2f;
 		}
 		if (Input::IsKey(DIK_RIGHT))
 		{
 			transform_.position_.x += 0.2f;
+			transform_Owan.position_.x += 0.2f;
 		}
 		if (Input::IsKey(DIK_UP))
 		{
 			transform_.position_.z += 0.2f;
+			transform_Owan.position_.z += 0.2f;
 		}
 		if (Input::IsKey(DIK_DOWN))
 		{
 			transform_.position_.z -= 0.2f;
+			transform_Owan.position_.z -= 0.2f;
 		}
 	}
 
@@ -181,7 +184,7 @@ void Player::Update()
 		if ((ScPosY <= PI / 2 && Input::IsKey(DIK_A))
 			|| (ScPosY >= PI / 2 && !(Input::IsKey(DIK_A))))
 		{
-			transform_.position_.y -= 0.2f * cosf(ScPosY);
+			transform_.position_.y -= 0.3f * cosf(ScPosY);
 			ScPosY += 0.1f;
 		}
 
@@ -195,16 +198,19 @@ void Player::Update()
 			ScPosY = 0.0f;
 			transform_.position_.y = old_pos_y;
 			pstate = PLAYER_STATE::PLAYER_IDLE;
->>>>>>> b72d7400dd0bc3e9f849b924c2dae43650cdb2fb
 		}
-
 	}
+
+	bool IsHit(Fish* fish);
 }
 
 void Player::Draw()
 {
 	Model::SetTransform(hModel_, transform_);
 	Model::Draw(hModel_);
+
+	Model::SetTransform(hModel_Owan, transform_Owan);
+	Model::Draw(hModel_Owan);
 }
 
 void Player::Release()
