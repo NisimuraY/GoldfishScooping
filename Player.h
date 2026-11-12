@@ -22,9 +22,9 @@ public:
 
 	XMFLOAT3 GetPosition()
 	{
-		return XMFLOAT3{ transform_Owan.position_.x - 2.5f,
-						 transform_Owan.position_.y ,
-						 transform_Owan.position_.z + 3.0f };
+		return XMFLOAT3{ transform_.position_.x - 2.5f,
+						 transform_.position_.y ,
+						 transform_.position_.z + 3.0f };
 	}
 	XMFLOAT3 GetOwanPosition()
 	{
