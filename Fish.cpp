@@ -1,5 +1,12 @@
 #include "Fish.h"
+#include "Player.h"
 #include "Engine/Model.h"
+
+namespace
+{
+	bool Hit = false;
+	bool Release = false;
+}
 
 Fish::Fish(GameObject* parent)
 	:GameObject(parent), hModel_(-1)
@@ -16,9 +23,13 @@ void Fish::Initialize()
 
 void Fish::Update()
 {
+	Player* player = dynamic_cast<Player*>(FindObject("Player"));
+
 	static float RotY = 0.0f;
 	transform_.rotate_.y += 2 * cosf(RotY);
 	RotY += 0.1f;
+
+	if(Hit) transform_.position_ = player->GetOwanPosition();
 
 }
 
@@ -36,6 +47,6 @@ void Fish::OnCollision(GameObject* pTarget)
 {
 	if (pTarget->GetObjectName() == "Player")
 	{
-		transform_.position_.y = 5.0f;
+		Hit = true;
 	}
 }
