@@ -14,7 +14,11 @@ PlayScene::PlayScene(GameObject * parent)
 void PlayScene::Initialize()
 {
 	Player* pPlayer = Instantiate<Player>(this);
-	Fish* pFish = Instantiate <Fish>(this);
+	//Fish* pFish = Instantiate <Fish>(this);
+	for (int i = 0; i < 100; i++)
+	{
+		Instantiate <Fish>(this);
+	}
 	Aquariumtank* pAquariumtank = Instantiate <Aquariumtank>(this);
 
 	Camera::SetPosition({ 0,20,-10 });
