@@ -1,6 +1,13 @@
 #pragma once
 #include "Engine/GameObject.h"
 
+enum FISH_STATE
+{
+	FISH_IDLE,
+	FISH_SWIMMING,
+	FISH_STATE_MAX
+};
+
 class Fish :
     public GameObject
 {
@@ -23,5 +30,8 @@ public:
 	void OnCollision(GameObject* pTarget);
 private:
 	int hModel_;
+	bool Hit;
+	bool Hit2;
+	FISH_STATE fstate;
 };
 

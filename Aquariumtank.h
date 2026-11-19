@@ -21,4 +21,6 @@ public:
 	void Release() override;
 private:
 	int hModel_;
+	int hModel_Water;
+	Transform transform_water;
 };

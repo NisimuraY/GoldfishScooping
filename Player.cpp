@@ -14,7 +14,7 @@ namespace
 		PLAYER_STATE_MAX
 	};
 
-	XMVECTOR vFront = { 0,0,1,0 };//タンクの前方向のベクトル
+	XMVECTOR vFront = { 0,0,1,0 };//ポイの前方向のベクトル
 	const float moveSpeed = 0.2f;
 	const float CAM_HEIGHT_BIAS = 0.2f;//カメラの高さのバイアス
 	const float TPS_CAM_HEIGHT_BIAS = 6.0f;//三人称カメラの高さのバイアス
@@ -40,7 +40,7 @@ namespace
 PLAYER_STATE pstate = PLAYER_STATE::PLAYER_IDLE;
 
 Player::Player(GameObject* parent)
-	:GameObject(parent,"Player"), hModel_(-1), camType_(TPS_CAM)
+	:GameObject(parent,"Player"), hModel_(-1), camType_(FIXED_CAM)
 {
 }
 
@@ -49,15 +49,16 @@ void Player::Initialize()
 
 	hModel_ = Model::Load("Poi.fbx");
 	BoxCollider* collision = new BoxCollider{
-	XMFLOAT3{transform_.position_.x - 2.5f,transform_.position_.y,transform_.position_.z + 3.0f},
+	XMFLOAT3{transform_.position_.x,transform_.position_.y,transform_.position_.z},
 	XMFLOAT3{3.0f,0.3f,3.0f} };
 	AddCollider(collision);
 
 	hModel_Owan = Model::Load("Owan.fbx");
-	transform_.position_ = { 2.0f,3.8f,-2.0f };
-	transform_.rotate_ = { 0.0f,-45.0f,0.0f };
-	transform_Owan.position_ = { -9.0f,3.8f,-3.0f };
-	transform_Owan.scale_ = { 2.0f,2.0f,2.0f };
+	transform_.position_ = { 3.0f,3.8f,-10.0f };
+	transform_.rotate_ = { 0.0f,0.0f,0.0f };
+	transform_.scale_ = { 0.6f,0.6f,0.6f };
+	transform_Owan.position_ = { 0.0f,3.8f,0.0f };
+	transform_Owan.scale_ = { 4.0f,2.0f,2.0f };
 
 }
 
@@ -98,16 +99,16 @@ void Player::Update()
 							transform_.position_.y,
 							transform_.position_.z };//ポイの位置をカメラの位置にする
 
-		XMVECTOR vCAM = { -6.0f,3.0f,5.0f,0.0f };//カメラの位置をタンクの位置より少し後ろにする
+		XMVECTOR vCAM = { 0.0f,1.5f,-6.0f,0.0f };//カメラの位置をポイの位置より少し後ろにする
 
-		vCAM = XMVector3TransformCoord(vCAM, matRot);//タンクの回転をカメラに反映させる
-		XMStoreFloat3(&camPos, vPos + vCAM);//カメラの位置をタンクの位置に反映させる
-		Camera::SetPosition(camPos);//カメラの位置をタンクの位置にする
+		vCAM = XMVector3TransformCoord(vCAM, matRot);//ポイの回転をカメラに反映させる
+		XMStoreFloat3(&camPos, vPos + vCAM);//カメラの位置をポイの位置に反映させる
+		Camera::SetPosition(camPos);//カメラの位置をポイの位置にする
 
 		Camera::SetTarget(XMFLOAT3{
-					transform_.position_.x - 6.0f,
-					transform_.position_.y + 3.0f,
-					transform_.position_.z + 5.0f });//カメラの位置をポイの位置にする
+					transform_.position_.x - 0.0f,
+					transform_.position_.y + 0.0f,
+					transform_.position_.z + 0.0f });//カメラの位置をポイの位置にする
 	}
 	break;
 
@@ -122,28 +123,23 @@ void Player::Update()
 	{
 		if (Input::IsKey(DIK_LEFT))
 		{
-			transform_.position_.x -= 0.2f;
-			transform_Owan.position_.x -= 0.2f;
+			transform_.rotate_.y -= 2.0f;
 		}
 		if (Input::IsKey(DIK_RIGHT))
 		{
-			transform_.position_.x += 0.2f;
-			transform_Owan.position_.x += 0.2f;
+			transform_.rotate_.y += 2.0f;
 		}
 		if (Input::IsKey(DIK_UP))
 		{
-			transform_.position_.z += 0.2f;
-			transform_Owan.position_.z += 0.2f;
+			vPos = vPos + moveSpeed * vMove;
+			XMStoreFloat3(&transform_.position_, vPos);//ストア:書き込み(格納)
 		}
 		if (Input::IsKey(DIK_DOWN))
 		{
-			transform_.position_.z -= 0.2f;
-			transform_Owan.position_.z -= 0.2f;
+			vPos = vPos - moveSpeed * vMove;
+			XMStoreFloat3(&transform_.position_, vPos);//ストア:書き込み(格納)
 		}
 	}
-
-	if (Input::IsKey(DIK_Z))transform_.rotate_.y -= 2.0f;
-	if (Input::IsKey(DIK_X))transform_.rotate_.y += 2.0f;
 
 	// 待機中（PLAYER_IDLE）のときだけアクションを開始できるようにする
 	if (pstate == PLAYER_STATE::PLAYER_IDLE)
@@ -217,8 +213,21 @@ void Player::Release()
 {
 }
 
+void Player::OnCollision(GameObject* pTarget)
+{
+	XMVECTOR vPos = XMLoadFloat3(&transform_.position_);
+	XMMATRIX matRot = XMMatrixRotationY(XMConvertToRadians(transform_.rotate_.y));
+	XMVECTOR vMove = XMVector3TransformCoord(vFront, matRot);
+
+	if (pTarget->GetObjectName() == "Aquariumtank")
+	{
+		vPos = vPos - moveSpeed * vMove;
+		XMStoreFloat3(&transform_.position_, vPos);//ストア:書き込み(格納)	
+	}
+}
+
 void Player::SetFixedCam()
 {
 	Camera::SetTarget(XMFLOAT3(0, 0, 0));
-	Camera::SetPosition(XMFLOAT3(0, 25, -20));
+	Camera::SetPosition(XMFLOAT3(0, 30, -30));
 }
