@@ -5,16 +5,6 @@
 
 namespace
 {
-    enum FISH_STATE
-    {
-        FISH_IDLE,
-        FISH_SWIMMING,
-        FISH_STATE_MAX
-    };
-
-	bool Hit = false;
-	bool Hit2 = false;
-
 	float fishCount = 0.0f;
 
     XMVECTOR vFront = { 0,0,1,0 };//金魚の前方向のベクトル
@@ -22,10 +12,9 @@ namespace
     XMFLOAT3 fishposition;
 }
 
-FISH_STATE fstate = FISH_STATE::FISH_SWIMMING;
-
 Fish::Fish(GameObject* parent)
-	:GameObject(parent), hModel_(-1)
+	:GameObject(parent), hModel_(-1), 
+    Hit(false),Hit2(false),fstate(FISH_STATE::FISH_SWIMMING)
 {
 }
 
