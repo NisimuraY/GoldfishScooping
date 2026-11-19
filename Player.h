@@ -20,6 +20,8 @@ public:
 	//開放
 	void Release() override;
 
+	void OnCollision(GameObject* pTarget);
+
 	XMFLOAT3 GetPosition()
 	{
 		return XMFLOAT3{ transform_.position_.x ,

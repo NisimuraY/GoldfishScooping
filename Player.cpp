@@ -40,7 +40,7 @@ namespace
 PLAYER_STATE pstate = PLAYER_STATE::PLAYER_IDLE;
 
 Player::Player(GameObject* parent)
-	:GameObject(parent,"Player"), hModel_(-1), camType_(TPS_CAM)
+	:GameObject(parent,"Player"), hModel_(-1), camType_(FIXED_CAM)
 {
 }
 
@@ -99,7 +99,7 @@ void Player::Update()
 							transform_.position_.y,
 							transform_.position_.z };//ポイの位置をカメラの位置にする
 
-		XMVECTOR vCAM = { 0.0f,2.0f,-6.0f,0.0f };//カメラの位置をポイの位置より少し後ろにする
+		XMVECTOR vCAM = { 0.0f,1.5f,-6.0f,0.0f };//カメラの位置をポイの位置より少し後ろにする
 
 		vCAM = XMVector3TransformCoord(vCAM, matRot);//ポイの回転をカメラに反映させる
 		XMStoreFloat3(&camPos, vPos + vCAM);//カメラの位置をポイの位置に反映させる
@@ -211,6 +211,19 @@ void Player::Draw()
 
 void Player::Release()
 {
+}
+
+void Player::OnCollision(GameObject* pTarget)
+{
+	XMVECTOR vPos = XMLoadFloat3(&transform_.position_);
+	XMMATRIX matRot = XMMatrixRotationY(XMConvertToRadians(transform_.rotate_.y));
+	XMVECTOR vMove = XMVector3TransformCoord(vFront, matRot);
+
+	if (pTarget->GetObjectName() == "Aquariumtank")
+	{
+		vPos = vPos - moveSpeed * vMove;
+		XMStoreFloat3(&transform_.position_, vPos);//ストア:書き込み(格納)	
+	}
 }
 
 void Player::SetFixedCam()
