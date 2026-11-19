@@ -99,7 +99,7 @@ void Player::Update()
 							transform_.position_.y,
 							transform_.position_.z };//ポイの位置をカメラの位置にする
 
-		XMVECTOR vCAM = { 0.0f,1.5f,-6.0f,0.0f };//カメラの位置をポイの位置より少し後ろにする
+		XMVECTOR vCAM = { 0.0f,2.0f,-6.0f,0.0f };//カメラの位置をポイの位置より少し後ろにする
 
 		vCAM = XMVector3TransformCoord(vCAM, matRot);//ポイの回転をカメラに反映させる
 		XMStoreFloat3(&camPos, vPos + vCAM);//カメラの位置をポイの位置に反映させる
