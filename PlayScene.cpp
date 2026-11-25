@@ -3,6 +3,15 @@
 #include "Fish.h"
 #include "Aquariumtank.h"
 #include "Engine//Camera.h"
+#include "Engine/Input.h"
+#include "Engine/SceneManager.h"
+
+#include <time.h>
+
+namespace
+{
+
+}
 
 //コンストラクタ
 PlayScene::PlayScene(GameObject * parent)
@@ -15,7 +24,7 @@ void PlayScene::Initialize()
 {
 	Player* pPlayer = Instantiate<Player>(this);
 	//Fish* pFish = Instantiate <Fish>(this);
-	for (int i = 0; i < 103; i++)
+	for (int i = 0; i < 20; i++)
 	{
 		Instantiate <Fish>(this);
 	}

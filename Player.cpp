@@ -3,6 +3,7 @@
 #include "Engine/Camera.h"
 #include "Engine/Input.h"
 #include "Engine/Model.h"
+#include "Engine/SceneManager.h"
 
 namespace
 {
@@ -27,10 +28,14 @@ namespace
 		CAM_TYPE_MAX
 	};
 
+	int HitPoint = 0;
+
 	float ScPosY = 0.0f;
 	bool scoop = false;
 
 	const float PI = 3.14159265f;
+
+	XMFLOAT3 old_pos;
 
 	float old_pos_y = 0.0f;
 	float old_pos_z = 0.0f;
@@ -52,6 +57,8 @@ void Player::Initialize()
 	XMFLOAT3{transform_.position_.x,transform_.position_.y,transform_.position_.z},
 	XMFLOAT3{3.0f,0.3f,3.0f} };
 	AddCollider(collision);
+	
+	HitPoint = 10;
 
 	hModel_Owan = Model::Load("Owan.fbx");
 	transform_.position_ = { 3.0f,3.8f,-10.0f };
@@ -99,7 +106,7 @@ void Player::Update()
 							transform_.position_.y,
 							transform_.position_.z };//ポイの位置をカメラの位置にする
 
-		XMVECTOR vCAM = { 0.0f,2.0f,-6.0f,0.0f };//カメラの位置をポイの位置より少し後ろにする
+		XMVECTOR vCAM = { 0.0f,14.0f,-14.0f,0.0f };//カメラの位置をポイの位置より少し後ろにする
 
 		vCAM = XMVector3TransformCoord(vCAM, matRot);//ポイの回転をカメラに反映させる
 		XMStoreFloat3(&camPos, vPos + vCAM);//カメラの位置をポイの位置に反映させる
@@ -121,6 +128,8 @@ void Player::Update()
 	// すくい動作1のときだけ移動を制限する（SCOOP2中は水中で動かせる仕様）
 	if (pstate != PLAYER_STATE::PLAYER_SCOOP)
 	{
+		old_pos = transform_.position_;
+
 		if (Input::IsKey(DIK_LEFT))
 		{
 			transform_.rotate_.y -= 2.0f;
@@ -146,6 +155,8 @@ void Player::Update()
 	{
 		if (Input::IsKeyDown(DIK_S))
 		{
+			HitPoint -= 1;
+
 			old_pos_y = transform_.position_.y;
 			old_pos_z = transform_.position_.z;
 			old_rot_x = transform_.rotate_.x;
@@ -196,6 +207,12 @@ void Player::Update()
 			pstate = PLAYER_STATE::PLAYER_IDLE;
 		}
 	}
+	
+	if (HitPoint <= 0)
+	{
+		SceneManager* scene = dynamic_cast<SceneManager*>(FindObject("SceneManager"));
+		scene->ChangeScene(SCENE_ID_CLEAR);
+	}
 
 	bool IsHit(Fish* fish);
 }
@@ -221,8 +238,7 @@ void Player::OnCollision(GameObject* pTarget)
 
 	if (pTarget->GetObjectName() == "Aquariumtank")
 	{
-		vPos = vPos - moveSpeed * vMove;
-		XMStoreFloat3(&transform_.position_, vPos);//ストア:書き込み(格納)	
+		transform_.position_ = old_pos;
 	}
 }
 

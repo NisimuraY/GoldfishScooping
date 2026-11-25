@@ -1,7 +1,7 @@
 #pragma once
 #include "Engine/GameObject.h"
 
-//テストシーンを管理するクラス
+//プレイシーンを管理するクラス
 class PlayScene : public GameObject
 {
 public:
