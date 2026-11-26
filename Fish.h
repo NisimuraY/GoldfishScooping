@@ -32,7 +32,7 @@ public:
 	int SetFishCount() { return fishCount; }
 private:
 	int hModel_;
-	int fishCount = 0;
+	static int fishCount;
 	bool Hit;
 	bool Hit2;
 	FISH_STATE fstate;

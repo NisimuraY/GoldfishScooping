@@ -2,6 +2,7 @@
 #include "Player.h"
 #include "Engine/Input.h"
 #include "Engine/Model.h"
+#include "Engine/SceneManager.h"
 
 namespace
 {
@@ -10,15 +11,16 @@ namespace
     XMFLOAT3 fishposition;
 }
 
+int Fish::fishCount = 0;
+
 Fish::Fish(GameObject* parent)
-	:GameObject(parent), hModel_(-1), 
+	:GameObject(parent,"Fish"), hModel_(-1),
     Hit(false),Hit2(false),fstate(FISH_STATE::FISH_SWIMMING)
 {
 }
 
 void Fish::Initialize()
 {
-	hModel_ = Model::Load("Goldfish.fbx");
 	//hModel_ = Model::Load("Fish.fbx");
     hModel_ = Model::Load("Goldfish.fbx");
 	BoxCollider* collision = new BoxCollider(transform_.position_, XMFLOAT3{ 1.0f,1.0f,1.0f });
@@ -49,6 +51,12 @@ void Fish::Update()
     static float RotY = 0.0f;	
     transform_.rotate_.y += 2 * cosf(RotY);
 	RotY += 0.001f;
+
+    if (fishCount > 30)
+    {
+        SceneManager* scene = dynamic_cast<SceneManager*>(FindObject("SceneManager"));
+        scene->ChangeScene(SCENE_ID_CLEAR);
+    }
 }
 
 void Fish::Draw()

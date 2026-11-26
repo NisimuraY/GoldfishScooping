@@ -28,9 +28,9 @@ namespace
 		CAM_TYPE_MAX
 	};
 
-	int HitPoint = 0;
+	int HitPoint ;
 
-	float ScPosY = 0.0f;
+	float ScPosY ;
 	bool scoop = false;
 
 	const float PI = 3.14159265f;
@@ -59,6 +59,8 @@ void Player::Initialize()
 	AddCollider(collision);
 	
 	HitPoint = 10;
+	pstate = PLAYER_STATE::PLAYER_IDLE;
+	ScPosY = 0.0f;
 
 	hModel_Owan = Model::Load("Owan.fbx");
 	transform_.position_ = { 3.0f,3.8f,-10.0f };
@@ -176,8 +178,6 @@ void Player::Update()
 	{
 		if (Input::IsKeyDown(DIK_S))
 		{
-			HitPoint -= 1;
-
 			old_pos_y = transform_.position_.y;
 			old_pos_z = transform_.position_.z;
 			old_rot_x = transform_.rotate_.x;
@@ -233,12 +233,6 @@ void Player::Update()
 			transform_.position_.y = old_pos_y;
 			pstate = PLAYER_STATE::PLAYER_IDLE;
 		}
-	}
-	
-	if (HitPoint <= 0)
-	{
-		SceneManager* scene = dynamic_cast<SceneManager*>(FindObject("SceneManager"));
-		scene->ChangeScene(SCENE_ID_CLEAR);
 	}
 
 	bool IsHit(Fish* fish);
