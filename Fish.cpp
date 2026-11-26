@@ -64,6 +64,7 @@ void Fish::Release()
 void Fish::OnCollision(GameObject* pTarget)
 {
     Player* player = dynamic_cast<Player*>(FindObject("Player"));
+
     fishposition = player->GetOwanPosition();
 
     if (pTarget->GetObjectName() == "Player")

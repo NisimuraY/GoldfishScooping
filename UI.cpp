@@ -30,11 +30,14 @@ void UI::Initialize()
 
 void UI::Update()
 {
+	Fish* fish = dynamic_cast<Fish*>(FindObject("Fish"));
 	if (Input::IsKeyDown(DIK_N))
 	{
 		number_height += 1;
 	}
 
+	number_height = fish->SetFishCount();
+	
 	int ones = number_height % 10;
 	int tens = (number_height / 10) % 10;
 	int hundreds = (number_height / 100) % 10;
