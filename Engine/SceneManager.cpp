@@ -22,6 +22,14 @@ void SceneManager::Initialize()
 	currentSceneID_ = SCENE_ID_TITLE;
 	nextSceneID_ = currentSceneID_;
 	Instantiate<TitleScene>(this);
+
+	//currentSceneID_ = SCENE_ID_PLAY;
+	//nextSceneID_ = currentSceneID_;
+	//Instantiate<PlayScene>(this);
+	
+	//currentSceneID_ = SCENE_ID_CLEAR;
+	//nextSceneID_ = currentSceneID_;
+	//Instantiate<ClearScene>(this);
 }
 
 //çXêV

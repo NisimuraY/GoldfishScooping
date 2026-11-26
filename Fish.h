@@ -9,7 +9,7 @@ enum FISH_STATE
 };
 
 class Fish :
-    public GameObject
+	public GameObject
 {
 public:
 
@@ -28,6 +28,8 @@ public:
 	void Release() override;
 
 	void OnCollision(GameObject* pTarget);
+
+	float SetFishCount() { return fishCount; }
 private:
 	int hModel_;
 	bool Hit;

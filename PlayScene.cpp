@@ -1,17 +1,15 @@
 #include "PlayScene.h"
+
 #include "Player.h"
 #include "Fish.h"
 #include "Aquariumtank.h"
+#include "UI.h"
+
 #include "Engine//Camera.h"
 #include "Engine/Input.h"
 #include "Engine/SceneManager.h"
 
 #include <time.h>
-
-namespace
-{
-
-}
 
 //コンストラクタ
 PlayScene::PlayScene(GameObject * parent)
@@ -29,6 +27,7 @@ void PlayScene::Initialize()
 		Instantiate <Fish>(this);
 	}
 	Aquariumtank* pAquariumtank = Instantiate <Aquariumtank>(this);
+	UI* pUi = Instantiate <UI>(this);
 
 	Camera::SetPosition({ 0,20,-10 });
 	Camera::SetTarget({ 0,0,0 });
@@ -37,11 +36,13 @@ void PlayScene::Initialize()
 //更新
 void PlayScene::Update()
 {
+	
 }
 
 //描画
 void PlayScene::Draw()
 {
+
 }
 
 //開放

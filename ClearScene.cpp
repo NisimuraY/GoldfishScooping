@@ -1,4 +1,5 @@
 #include "ClearScene.h"
+#include "Engine/Image.h"
 #include "Engine/Input.h"
 #include "Engine/SceneManager.h"
 
@@ -8,6 +9,7 @@ ClearScene::ClearScene(GameObject* parent)
 
 void ClearScene::Initialize()
 {
+	
 }
 
 void ClearScene::Update()
@@ -21,8 +23,10 @@ void ClearScene::Update()
 
 void ClearScene::Draw()
 {
+
 }
 
 void ClearScene::Release()
 {
+
 }
