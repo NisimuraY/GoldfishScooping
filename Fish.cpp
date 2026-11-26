@@ -23,7 +23,7 @@ void Fish::Initialize()
 	hModel_ = Model::Load("Goldfish.fbx");
 	//hModel_ = Model::Load("Fish.fbx");
     hModel_ = Model::Load("Goldfish.fbx");
-	BoxCollider* collision = new BoxCollider(transform_.position_, XMFLOAT3{ 1.0f,0.2f,1.0f });
+	BoxCollider* collision = new BoxCollider(transform_.position_, XMFLOAT3{ 1.0f,1.0f,1.0f });
 	AddCollider(collision);
 	//transform_.position_ = { -3.0f,3.0f,0.0f };
 	transform_.position_.x = (float)(rand() % 30 - 15);

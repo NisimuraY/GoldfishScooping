@@ -12,28 +12,28 @@ void Aquariumtank::Initialize()
 
 	BoxCollider* collision1 = new BoxCollider(
 		XMFLOAT3{ transform_.position_.x,  
-				  transform_.position_.y + 3.0f,  
+				  transform_.position_.y + 2.0f,  
 				  transform_.position_.z + 20.0f },
 		XMFLOAT3{ 60.0f,4.0f,4.0f }
 	);
 	AddCollider(collision1);
 	BoxCollider* collision2 = new BoxCollider(
 		XMFLOAT3{ transform_.position_.x,
-				  transform_.position_.y + 3.0f,
+				  transform_.position_.y + 2.0f,
 				  transform_.position_.z - 20.0f },
 		XMFLOAT3{ 60.0f,4.0f,4.0f }
 	);
 	AddCollider(collision2);
 	BoxCollider* collision3 = new BoxCollider(
 		XMFLOAT3{ transform_.position_.x - 27.4f,
-				  transform_.position_.y + 3.0f,
+				  transform_.position_.y + 2.0f,
 				  transform_.position_.z},
 		XMFLOAT3{ 3.0f,4.0f,40.0f }
 	);
 	AddCollider(collision3);
 	BoxCollider* collision4 = new BoxCollider(
 		XMFLOAT3{ transform_.position_.x + 27.4f,
-				  transform_.position_.y + 3.0f,
+				  transform_.position_.y + 2.0f,
 				  transform_.position_.z },
 		XMFLOAT3{ 3.0f,4.0f,40.0f }
 	);

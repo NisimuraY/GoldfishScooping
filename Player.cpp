@@ -71,6 +71,12 @@ void Player::Initialize()
 
 void Player::Update()
 {
+	if(Input::IsKeyDown(DIK_T))
+	{
+		transform_.position_ = { 3.0f,3.8f,-10.0f };
+		transform_.rotate_ = { 0.0f,0.0f,0.0f };
+	}
+
 	XMVECTOR vPos = XMLoadFloat3(&transform_.position_);
 	XMMATRIX matRot = XMMatrixRotationY(XMConvertToRadians(transform_.rotate_.y));
 	XMVECTOR vMove = XMVector3TransformCoord(vFront, matRot);
@@ -84,18 +90,33 @@ void Player::Update()
 	{
 	case TPS_CAM:
 	{
-		//三人称視点カメラ
-		XMFLOAT3 camPos = { transform_.position_.x - 6.0f,
-							transform_.position_.y + 7.0f,
-							transform_.position_.z + 5.0f };//ポイの位置をカメラの位置にする
+		////三人称視点カメラ
+		//XMFLOAT3 camPos = { transform_.position_.x - 6.0f,
+		//					transform_.position_.y + 7.0f,
+		//					transform_.position_.z + 5.0f };//ポイの位置をカメラの位置にする
 
-		camPos.y = camPos.y + TPS_CAM_HEIGHT_BIAS;
-		camPos.z = camPos.z - TPS_CAM_BACK_BIAS;
-		Camera::SetPosition(camPos);//カメラの位置をポイの位置にする
-		Camera::SetTarget(XMFLOAT3{
-							transform_.position_.x - 6.0f,
+		//camPos.y = camPos.y + TPS_CAM_HEIGHT_BIAS;
+		//camPos.z = camPos.z - TPS_CAM_BACK_BIAS;
+		//Camera::SetPosition(camPos);//カメラの位置をポイの位置にする
+		//Camera::SetTarget(XMFLOAT3{
+		//					transform_.position_.x - 6.0f,
+		//					transform_.position_.y,
+		//					transform_.position_.z + 5.0f });//カメラの位置をポイの位置にする
+		//三人称視点(回転)カメラ
+		XMFLOAT3 camPos = { transform_.position_.x,
 							transform_.position_.y,
-							transform_.position_.z + 5.0f });//カメラの位置をポイの位置にする
+							transform_.position_.z };//ポイの位置をカメラの位置にする
+
+		XMVECTOR vCAM = { 0.0f,2.0f,-6.0f,0.0f };//カメラの位置をポイの位置より少し後ろにする
+
+		vCAM = XMVector3TransformCoord(vCAM, matRot);//ポイの回転をカメラに反映させる
+		XMStoreFloat3(&camPos, vPos + vCAM);//カメラの位置をポイの位置に反映させる
+		Camera::SetPosition(camPos);//カメラの位置をポイの位置にする
+
+		Camera::SetTarget(XMFLOAT3{
+					transform_.position_.x - 0.0f,
+					transform_.position_.y + 0.0f,
+					transform_.position_.z + 0.0f });//カメラの位置をポイの位置にする
 	}
 	break;
 
@@ -171,16 +192,22 @@ void Player::Update()
 
 	if (pstate == PLAYER_STATE::PLAYER_SCOOP)
 	{
-		transform_.position_.z += 0.5f * cosf(ScPosY);
+		float scoopSpeed = 0.5f * cosf(ScPosY);
+		XMVECTOR vPos = XMLoadFloat3(&transform_.position_);
+		vPos += vMove * scoopSpeed;
+
+		// 計算した座標を書き戻す
+		XMStoreFloat3(&transform_.position_, vPos);
+
+		// 上下の動きと傾き（元のまま）
 		transform_.position_.y -= 0.2f * cosf(ScPosY);
 		transform_.rotate_.x += cosf(ScPosY);
+
 		ScPosY += 0.1f;
 
-		if (ScPosY >= PI)
-		{
+		if (ScPosY >= PI) {
 			ScPosY = 0.0f;
-			transform_.position_.y = old_pos_y;
-			transform_.position_.z = old_pos_z;
+			transform_.position_= old_pos;
 			transform_.rotate_.x = old_rot_x;
 			pstate = PLAYER_STATE::PLAYER_IDLE;
 		}
@@ -238,7 +265,10 @@ void Player::OnCollision(GameObject* pTarget)
 
 	if (pTarget->GetObjectName() == "Aquariumtank")
 	{
-		transform_.position_ = old_pos;
+		if (!Input::IsKeyDown(DIK_A) && !Input::IsKeyDown(DIK_S))
+		{
+			transform_.position_ = old_pos;
+		}
 	}
 }
 
