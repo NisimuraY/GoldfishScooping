@@ -5,8 +5,6 @@
 
 namespace
 {
-	float fishCount = 0.0f;
-
     XMVECTOR vFront = { 0,0,1,0 };//金魚の前方向のベクトル
     const float moveSpeed = 0.10f;
     XMFLOAT3 fishposition;
@@ -32,6 +30,7 @@ void Fish::Initialize()
 
     transform_.rotate_.y = (float)(rand() % 360 );
 
+    fishCount = 0;
 }
 
 void Fish::Update()
@@ -95,12 +94,12 @@ void Fish::OnCollision(GameObject* pTarget)
 
             if (Hit && Hit2)
             {
-                fishCount += 1.0f;
+                fishCount += 1;
 
                 transform_.position_ = {
-                    fishposition.x + ((int)fishCount % 5) - 2.2f,
+                    fishposition.x + (fishCount % 5) - 3,
                     fishposition.y,
-                    fishposition.z - ((int)fishCount / 5)
+                    fishposition.z - (fishCount / 5)
                 };
             }
         }

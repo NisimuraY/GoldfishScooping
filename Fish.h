@@ -29,11 +29,11 @@ public:
 
 	void OnCollision(GameObject* pTarget);
 
-	float SetFishCount() { return fishCount; }
+	int SetFishCount() { return fishCount; }
 private:
 	int hModel_;
+	int fishCount = 0;
 	bool Hit;
 	bool Hit2;
 	FISH_STATE fstate;
 };
-
