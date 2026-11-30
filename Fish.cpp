@@ -54,8 +54,8 @@ void Fish::Update()
 
     if (fishCount > 30)
     {
-        SceneManager* scene = dynamic_cast<SceneManager*>(FindObject("SceneManager"));
-        scene->ChangeScene(SCENE_ID_CLEAR);
+        //SceneManager* scene = dynamic_cast<SceneManager*>(FindObject("SceneManager"));
+        //scene->ChangeScene(SCENE_ID_CLEAR);
     }
 }
 

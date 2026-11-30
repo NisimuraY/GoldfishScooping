@@ -34,10 +34,13 @@ public:
 						 transform_Owan.position_.y + 1.0f,
 						 transform_Owan.position_.z };
 	}
+
+	float SetHitPoint() { return HitPoint; }
 private:
 	int hModel_;
 	int hModel_Owan;
 	int camType_;
+	float HitPoint;
 	void SetFixedCam();//固定カメラの処理
 	Transform transform_Owan;
 };

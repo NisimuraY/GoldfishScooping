@@ -5,6 +5,8 @@
 #include "Engine/Model.h"
 #include "Engine/SceneManager.h"
 
+#include <time.h>
+
 namespace
 {
 	enum PLAYER_STATE
@@ -28,7 +30,8 @@ namespace
 		CAM_TYPE_MAX
 	};
 
-	int HitPoint ;
+	
+	clock_t UnderwaterTime;
 
 	float ScPosY ;
 	bool scoop = false;
@@ -58,7 +61,9 @@ void Player::Initialize()
 	XMFLOAT3{3.0f,0.3f,3.0f} };
 	AddCollider(collision);
 	
-	HitPoint = 10;
+	HitPoint = 100.0f;
+	UnderwaterTime = clock();
+
 	pstate = PLAYER_STATE::PLAYER_IDLE;
 	ScPosY = 0.0f;
 
@@ -235,7 +240,27 @@ void Player::Update()
 		}
 	}
 
-	bool IsHit(Fish* fish);
+	if (pstate != PLAYER_STATE::PLAYER_IDLE)
+	{
+		clock_t currentTime = clock();
+
+		float deltaTime = (float)(currentTime - UnderwaterTime)
+			/ CLOCKS_PER_SEC;
+
+		HitPoint -= 10.0f * deltaTime;
+
+		UnderwaterTime = currentTime;
+
+		if (HitPoint <= 0.0f)
+		{
+			SceneManager* scene = dynamic_cast<SceneManager*>(FindObject("SceneManager"));
+			scene->ChangeScene(SCENE_ID_CLEAR);
+		}
+	}
+	else
+	{
+		UnderwaterTime = clock();
+	}
 }
 
 void Player::Draw()
