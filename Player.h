@@ -38,6 +38,7 @@ public:
 	float SetHitPoint() { return HitPoint; }
 private:
 	int hModel_;
+	int hModel_Brake;
 	int hModel_Owan;
 	int camType_;
 	float HitPoint;

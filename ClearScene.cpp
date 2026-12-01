@@ -9,7 +9,12 @@ ClearScene::ClearScene(GameObject* parent)
 
 void ClearScene::Initialize()
 {
-	
+	hClearPic_ = Image::Load("Clear.png");
+	assert(hClearPic_ >= 0);
+
+	transform_.position_ = { 0.0f,0.0f,0.0f };
+	transform_.rotate_ = { 0.0f,0.0f,0.0f };
+	transform_.scale_ = { 1.3f, 1.2f, 1.0f };
 }
 
 void ClearScene::Update()
@@ -23,7 +28,8 @@ void ClearScene::Update()
 
 void ClearScene::Draw()
 {
-
+	Image::SetTransform(hClearPic_, transform_);
+	Image::Draw(hClearPic_);
 }
 
 void ClearScene::Release()

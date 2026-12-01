@@ -12,6 +12,7 @@ namespace
 	enum PLAYER_STATE
 	{
 		PLAYER_IDLE,
+		PLAYER_BRAKE,
 		PLAYER_SCOOP,
 		PLAYER_SCOOP2,
 		PLAYER_STATE_MAX
@@ -30,10 +31,10 @@ namespace
 		CAM_TYPE_MAX
 	};
 
-	
+
 	clock_t UnderwaterTime;
 
-	float ScPosY ;
+	float ScPosY;
 	bool scoop = false;
 
 	const float PI = 3.14159265f;
@@ -48,7 +49,7 @@ namespace
 PLAYER_STATE pstate = PLAYER_STATE::PLAYER_IDLE;
 
 Player::Player(GameObject* parent)
-	:GameObject(parent,"Player"), hModel_(-1), camType_(FIXED_CAM)
+	:GameObject(parent, "Player"), hModel_(-1), camType_(FIXED_CAM)
 {
 }
 
@@ -60,7 +61,9 @@ void Player::Initialize()
 	XMFLOAT3{transform_.position_.x,transform_.position_.y,transform_.position_.z},
 	XMFLOAT3{3.0f,0.3f,3.0f} };
 	AddCollider(collision);
-	
+
+	hModel_Brake = Model::Load("Poi_Brake.fbx");
+
 	HitPoint = 100.0f;
 	UnderwaterTime = clock();
 
@@ -68,7 +71,7 @@ void Player::Initialize()
 	ScPosY = 0.0f;
 
 	hModel_Owan = Model::Load("Owan.fbx");
-	transform_.position_ = { 3.0f,3.8f,-10.0f };
+	transform_.position_ = { 3.0f,4.0f,-10.0f };
 	transform_.rotate_ = { 0.0f,0.0f,0.0f };
 	transform_.scale_ = { 0.6f,0.6f,0.6f };
 	transform_Owan.position_ = { 0.0f,3.8f,0.0f };
@@ -78,7 +81,7 @@ void Player::Initialize()
 
 void Player::Update()
 {
-	if(Input::IsKeyDown(DIK_T))
+	if (Input::IsKeyDown(DIK_T))
 	{
 		transform_.position_ = { 3.0f,3.8f,-10.0f };
 		transform_.rotate_ = { 0.0f,0.0f,0.0f };
@@ -212,7 +215,7 @@ void Player::Update()
 
 		if (ScPosY >= PI) {
 			ScPosY = 0.0f;
-			transform_.position_= old_pos;
+			transform_.position_ = old_pos;
 			transform_.rotate_.x = old_rot_x;
 			pstate = PLAYER_STATE::PLAYER_IDLE;
 		}
@@ -240,33 +243,42 @@ void Player::Update()
 		}
 	}
 
-	if (pstate != PLAYER_STATE::PLAYER_IDLE)
+	if (pstate == PLAYER_STATE::PLAYER_SCOOP
+		|| pstate == PLAYER_STATE::PLAYER_SCOOP2)
 	{
 		clock_t currentTime = clock();
 
 		float deltaTime = (float)(currentTime - UnderwaterTime)
 			/ CLOCKS_PER_SEC;
-
-		HitPoint -= 10.0f * deltaTime;
+		if(HitPoint>0)
+		HitPoint -= 50.0f * deltaTime;
 
 		UnderwaterTime = currentTime;
-
-		if (HitPoint <= 0.0f)
-		{
-			SceneManager* scene = dynamic_cast<SceneManager*>(FindObject("SceneManager"));
-			scene->ChangeScene(SCENE_ID_CLEAR);
-		}
 	}
 	else
 	{
 		UnderwaterTime = clock();
+	}
+
+	if (HitPoint <= 0.0f && pstate == PLAYER_STATE::PLAYER_IDLE)
+	{
+		pstate = PLAYER_STATE::PLAYER_BRAKE;
+	}
+
+	if (pstate == PLAYER_STATE::PLAYER_BRAKE&& Input::IsKey(DIK_Q))
+	{
+		SceneManager* scene = dynamic_cast<SceneManager*>(FindObject("SceneManager"));
+		scene->ChangeScene(SCENE_ID_CLEAR);
 	}
 }
 
 void Player::Draw()
 {
 	Model::SetTransform(hModel_, transform_);
-	Model::Draw(hModel_);
+	if (pstate != PLAYER_STATE::PLAYER_BRAKE)Model::Draw(hModel_);
+
+	Model::SetTransform(hModel_Brake, transform_);
+	if (pstate == PLAYER_STATE::PLAYER_BRAKE)Model::Draw(hModel_Brake);
 
 	Model::SetTransform(hModel_Owan, transform_Owan);
 	Model::Draw(hModel_Owan);
