@@ -60,9 +60,13 @@ void UI::Update()
 	Fish* fish = dynamic_cast<Fish*>(FindObject("Fish"));
 
 	number_height = fish->SetFishCount();
-	
+
 	consumptionHP = player->SetHitPoint();
-	
+	restHP = FullHP * (consumptionHP / 100);
+
+	static float a = 0.0f;
+	a = 100.0f - consumptionHP;
+
 	int ones = number_height % 10;
 	int tens = (number_height / 10) % 10;
 	int hundreds = (number_height / 100) % 10;
@@ -79,6 +83,8 @@ void UI::Update()
 	Image::SetRect(hNumberPic_TensPlace2, 0, 64 * tens2, 32, 64);
 	Image::SetRect(hNumberPic_HundredsPlace2, 0, 64 * hundreds2, 32, 64);
 
+	Image::SetRect(hNumberPic_HPBar, 0, 0 , (int)restHP, 1024);
+	image_HPBar.position_.x = -0.15f - a/315.0f;
 }
 
 void UI::Draw()
@@ -93,14 +99,14 @@ void UI::Draw()
 	Image::Draw(hNumberPic_HundredsPlace);
 
 
-	Image::SetTransform(hNumberPic_OncePlace2, image_OncePlaceTransform2);
-	Image::Draw(hNumberPic_OncePlace2);
+	//Image::SetTransform(hNumberPic_OncePlace2, image_OncePlaceTransform2);
+	//Image::Draw(hNumberPic_OncePlace2);
 
-	Image::SetTransform(hNumberPic_TensPlace2, image_TensPlaceTransform2);
-	Image::Draw(hNumberPic_TensPlace2);
+	//Image::SetTransform(hNumberPic_TensPlace2, image_TensPlaceTransform2);
+	//Image::Draw(hNumberPic_TensPlace2);
 
-	Image::SetTransform(hNumberPic_HundredsPlace2, image_HundredsPlaceTransform2);
-	Image::Draw(hNumberPic_HundredsPlace2);
+	//Image::SetTransform(hNumberPic_HundredsPlace2, image_HundredsPlaceTransform2);
+	//Image::Draw(hNumberPic_HundredsPlace2);
 
 
 	Image::SetTransform(hNumberPic_FishSilhouettte, image_FishSilhouettte);
@@ -110,7 +116,7 @@ void UI::Draw()
 	Image::Draw(hNumberPic_Poi);
 
 	Image::SetTransform(hNumberPic_HPBar, image_HPBar);
-	//Image::Draw(hNumberPic_HPBar);
+	Image::Draw(hNumberPic_HPBar);
 }
 
 void UI::Release()

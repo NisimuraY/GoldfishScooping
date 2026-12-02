@@ -251,7 +251,7 @@ void Player::Update()
 		float deltaTime = (float)(currentTime - UnderwaterTime)
 			/ CLOCKS_PER_SEC;
 		if(HitPoint>0)
-		HitPoint -= 50.0f * deltaTime;
+		HitPoint -= 10.0f * deltaTime;
 
 		UnderwaterTime = currentTime;
 	}

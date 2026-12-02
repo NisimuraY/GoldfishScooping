@@ -46,11 +46,11 @@ void Fish::Update()
     if (fstate == FISH_STATE::FISH_SWIMMING) {
         vPos = vPos + moveSpeed * vMove;
         XMStoreFloat3(&transform_.position_, vPos);//ストア:書き込み(格納)
-    }
 
-    static float RotY = 0.0f;	
-    transform_.rotate_.y += 2 * cosf(RotY);
-	RotY += 0.001f;
+        static float RotY = 0.0f;
+        transform_.rotate_.y += 2 * cosf(RotY);
+        RotY += 0.001f;
+    }
 
     if (fishCount > 30)
     {
@@ -90,6 +90,7 @@ void Fish::OnCollision(GameObject* pTarget)
             if (Hit && !Hit2)
             {
                 transform_.position_ = player->GetPosition();
+                transform_.rotate_.z = 90.0f;
             }
 
             if (Input::IsKey(DIK_R))
