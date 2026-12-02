@@ -28,11 +28,13 @@ private:
 	int hNumberPic_TensPlace2;
 	int hNumberPic_HundredsPlace2;
 
-	int hNumberPic_FishSilhouettte;
+	int hPic_FishSilhouettte;
 	
-	int hNumberPic_Poi;
+	int hPic_Poi;
 	
-	int hNumberPic_HPBar;
+	int hPic_HPBar;
+
+	int hPic_Clock;
 
 	Transform image_OncePlaceTransform;
 	Transform image_TensPlaceTransform;
@@ -47,4 +49,6 @@ private:
 	Transform image_Poi;
 	
 	Transform image_HPBar;
+
+	Transform image_Clock;
 };

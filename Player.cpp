@@ -67,6 +67,8 @@ void Player::Initialize()
 	HitPoint = 100.0f;
 	UnderwaterTime = clock();
 
+	PlayTime = 61.0f;
+
 	pstate = PLAYER_STATE::PLAYER_IDLE;
 	ScPosY = 0.0f;
 
@@ -112,6 +114,7 @@ void Player::Update()
 		//					transform_.position_.x - 6.0f,
 		//					transform_.position_.y,
 		//					transform_.position_.z + 5.0f });//カメラの位置をポイの位置にする
+		
 		//三人称視点(回転)カメラ
 		XMFLOAT3 camPos = { transform_.position_.x,
 							transform_.position_.y,
@@ -243,28 +246,31 @@ void Player::Update()
 		}
 	}
 
-	if (pstate == PLAYER_STATE::PLAYER_SCOOP
-		|| pstate == PLAYER_STATE::PLAYER_SCOOP2)
-	{
-		clock_t currentTime = clock();
+	clock_t currentTime = clock();
+	// 前回のフレームからの経過時間（秒）を計算
+	float deltaTime = (float)(currentTime - UnderwaterTime) / CLOCKS_PER_SEC;
+	UnderwaterTime = currentTime; // 毎フレーム時間を更新する
 
-		float deltaTime = (float)(currentTime - UnderwaterTime)
-			/ CLOCKS_PER_SEC;
-		if(HitPoint>0)
-		HitPoint -= 10.0f * deltaTime;
-
-		UnderwaterTime = currentTime;
-	}
-	else
-	{
-		UnderwaterTime = clock();
+	// PlayTimeは状態に関わらず毎秒1ずつ減らす
+	if (PlayTime > 0.0f) {
+		PlayTime -= 1.0f * deltaTime;
 	}
 
-	if (HitPoint <= 0.0f && pstate == PLAYER_STATE::PLAYER_IDLE)
-	{
+	// 水中（SCOOP状態）のときだけHPを減らす
+	if (pstate == PLAYER_STATE::PLAYER_SCOOP || pstate == PLAYER_STATE::PLAYER_SCOOP2) {
+		if (HitPoint > 0) {
+			HitPoint -= 10.0f * deltaTime;
+		}
+	}
+
+	if (HitPoint <= 0.0f && pstate == PLAYER_STATE::PLAYER_IDLE) {
 		pstate = PLAYER_STATE::PLAYER_BRAKE;
 	}
-
+	if (PlayTime <= 0.0f)
+	{
+		SceneManager* scene = dynamic_cast<SceneManager*>(FindObject("SceneManager"));
+		scene->ChangeScene(SCENE_ID_CLEAR);
+	}
 	if (pstate == PLAYER_STATE::PLAYER_BRAKE&& Input::IsKey(DIK_Q))
 	{
 		SceneManager* scene = dynamic_cast<SceneManager*>(FindObject("SceneManager"));

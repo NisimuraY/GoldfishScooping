@@ -8,9 +8,12 @@
 namespace
 {
 	int number_height;
+	
 	const float FullHP = 2048.0f;
 	float consumptionHP;
 	float restHP;
+
+	float Time;
 }
 
 UI::UI(GameObject* parent)
@@ -27,9 +30,10 @@ void UI::Initialize()
 	hNumberPic_TensPlace2 = Image::Load("hankaku.png");
 	hNumberPic_HundredsPlace2 = Image::Load("hankaku.png");
 
-	hNumberPic_FishSilhouettte = Image::Load("FishSilhouette.png");
-	hNumberPic_Poi = Image::Load("Poi.png");
-	hNumberPic_HPBar = Image::Load("HPBar.png");
+	hPic_FishSilhouettte = Image::Load("FishSilhouette.png");
+	hPic_Poi = Image::Load("Poi.png");
+	hPic_HPBar = Image::Load("HPBar.png");
+	hPic_Clock = Image::Load("Clock.png");
 
 	assert(hNumberPic_OncePlace >= 0);
 
@@ -40,9 +44,9 @@ void UI::Initialize()
 	image_TensPlaceTransform.position_ = { -0.72f,0.87f,0.0f };
 	image_HundredsPlaceTransform.position_ = { -0.77f,0.87f,0.0f };
 
-	image_OncePlaceTransform2.position_ = { -0.25f,0.87f,0.0f };
-	image_TensPlaceTransform2.position_ = { -0.30f,0.87f,0.0f };
-	image_HundredsPlaceTransform2.position_ = { -0.35f,0.87f,0.0f };
+	image_OncePlaceTransform2.position_ = { 0.65f,0.87f,0.0f };
+	image_TensPlaceTransform2.position_ = { 0.60f,0.87f,0.0f };
+	image_HundredsPlaceTransform2.position_ = { 0.55f,0.87f,0.0f };
 
 	image_FishSilhouettte.position_ = { -0.90f,0.87f,0.0f };
 	image_FishSilhouettte.scale_ = { 0.07f,0.07f,0.00f };
@@ -52,6 +56,9 @@ void UI::Initialize()
 
 	image_HPBar.position_ = { -0.15f,0.85f,0.0f };
 	image_HPBar.scale_ = { 0.2f,0.2f,0.00f };
+
+	image_Clock.position_ = { 0.45f,0.86f,0.0f };
+	image_Clock.scale_ = { 0.2f,0.2f,0.00f };
 }
 
 void UI::Update()
@@ -64,6 +71,10 @@ void UI::Update()
 	consumptionHP = player->SetHitPoint();
 	restHP = FullHP * (consumptionHP / 100);
 
+	consumptionHP = player->SetHitPoint();
+
+	Time = player->SetTimer();
+
 	static float a = 0.0f;
 	a = 100.0f - consumptionHP;
 
@@ -71,9 +82,9 @@ void UI::Update()
 	int tens = (number_height / 10) % 10;
 	int hundreds = (number_height / 100) % 10;
 
-	int ones2 = (int)consumptionHP % 10;
-	int tens2 = ((int)consumptionHP / 10) % 10;
-	int hundreds2 = ((int)consumptionHP / 100) % 10;
+	int ones2 = (int)Time % 10;
+	int tens2 = ((int)Time / 10) % 10;
+	int hundreds2 = ((int)Time / 100) % 10;
 
 	Image::SetRect(hNumberPic_OncePlace, 0, 64 * ones, 32, 64);
 	Image::SetRect(hNumberPic_TensPlace, 0, 64 * tens, 32, 64);
@@ -83,8 +94,8 @@ void UI::Update()
 	Image::SetRect(hNumberPic_TensPlace2, 0, 64 * tens2, 32, 64);
 	Image::SetRect(hNumberPic_HundredsPlace2, 0, 64 * hundreds2, 32, 64);
 
-	Image::SetRect(hNumberPic_HPBar, 0, 0 , (int)restHP, 1024);
-	image_HPBar.position_.x = -0.15f - a/315.0f;
+	Image::SetRect(hPic_HPBar, 0, 0 , (int)restHP, 1024);
+	image_HPBar.position_.x = -0.05f - a/314.0f;
 }
 
 void UI::Draw()
@@ -99,24 +110,28 @@ void UI::Draw()
 	Image::Draw(hNumberPic_HundredsPlace);
 
 
-	//Image::SetTransform(hNumberPic_OncePlace2, image_OncePlaceTransform2);
-	//Image::Draw(hNumberPic_OncePlace2);
+	Image::SetTransform(hNumberPic_OncePlace2, image_OncePlaceTransform2);
+	Image::Draw(hNumberPic_OncePlace2);
 
-	//Image::SetTransform(hNumberPic_TensPlace2, image_TensPlaceTransform2);
-	//Image::Draw(hNumberPic_TensPlace2);
+	Image::SetTransform(hNumberPic_TensPlace2, image_TensPlaceTransform2);
+	Image::Draw(hNumberPic_TensPlace2);
 
-	//Image::SetTransform(hNumberPic_HundredsPlace2, image_HundredsPlaceTransform2);
-	//Image::Draw(hNumberPic_HundredsPlace2);
+	Image::SetTransform(hNumberPic_HundredsPlace2, image_HundredsPlaceTransform2);
+	Image::Draw(hNumberPic_HundredsPlace2);
 
 
-	Image::SetTransform(hNumberPic_FishSilhouettte, image_FishSilhouettte);
-	Image::Draw(hNumberPic_FishSilhouettte);
+	Image::SetTransform(hPic_FishSilhouettte, image_FishSilhouettte);
+	Image::Draw(hPic_FishSilhouettte);
 
-	Image::SetTransform(hNumberPic_Poi, image_Poi);
-	Image::Draw(hNumberPic_Poi);
+	Image::SetTransform(hPic_Poi, image_Poi);
+	Image::Draw(hPic_Poi);
 
-	Image::SetTransform(hNumberPic_HPBar, image_HPBar);
-	Image::Draw(hNumberPic_HPBar);
+	Image::SetTransform(hPic_HPBar, image_HPBar);
+	Image::Draw(hPic_HPBar);
+
+	Image::SetTransform(hPic_Clock, image_Clock);
+	Image::Draw(hPic_Clock);
+
 }
 
 void UI::Release()
