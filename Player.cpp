@@ -32,7 +32,7 @@ namespace
 	};
 
 
-	clock_t UnderwaterTime;
+	clock_t ElapsedTime;
 
 	float ScPosY;
 	bool scoop = false;
@@ -44,6 +44,8 @@ namespace
 	float old_pos_y = 0.0f;
 	float old_pos_z = 0.0f;
 	float old_rot_x = 0.0f;
+
+	bool isHit;
 }
 
 PLAYER_STATE pstate = PLAYER_STATE::PLAYER_IDLE;
@@ -58,14 +60,20 @@ void Player::Initialize()
 
 	hModel_ = Model::Load("Poi.fbx");
 	BoxCollider* collision = new BoxCollider{
-	XMFLOAT3{transform_.position_.x,transform_.position_.y,transform_.position_.z},
-	XMFLOAT3{3.0f,0.3f,3.0f} };
+		XMFLOAT3{transform_.position_},
+		XMFLOAT3{2.0f,0.3f,2.0f}
+	};
 	AddCollider(collision);
+	BoxCollider* collision2 = new BoxCollider{
+		XMFLOAT3{transform_.position_.x ,transform_.position_.y,transform_.position_.z + 1.23f},
+		XMFLOAT3{1.6f,0.3f,0.5f}
+	};
+	AddCollider(collision2);
 
 	hModel_Brake = Model::Load("Poi_Brake.fbx");
 
 	HitPoint = 100.0f;
-	UnderwaterTime = clock();
+	ElapsedTime = clock();
 
 	PlayTime = 61.0f;
 
@@ -79,6 +87,7 @@ void Player::Initialize()
 	transform_Owan.position_ = { 0.0f,3.8f,0.0f };
 	transform_Owan.scale_ = { 4.0f,2.0f,2.0f };
 
+	isHit = false;
 }
 
 void Player::Update()
@@ -114,7 +123,7 @@ void Player::Update()
 		//					transform_.position_.x - 6.0f,
 		//					transform_.position_.y,
 		//					transform_.position_.z + 5.0f });//カメラの位置をポイの位置にする
-		
+
 		//三人称視点(回転)カメラ
 		XMFLOAT3 camPos = { transform_.position_.x,
 							transform_.position_.y,
@@ -248,8 +257,8 @@ void Player::Update()
 
 	clock_t currentTime = clock();
 	// 前回のフレームからの経過時間（秒）を計算
-	float deltaTime = (float)(currentTime - UnderwaterTime) / CLOCKS_PER_SEC;
-	UnderwaterTime = currentTime; // 毎フレーム時間を更新する
+	float deltaTime = (float)(currentTime - ElapsedTime) / CLOCKS_PER_SEC;
+	ElapsedTime = currentTime; // 毎フレーム時間を更新する
 
 	// PlayTimeは状態に関わらず毎秒1ずつ減らす
 	if (PlayTime > 0.0f) {
@@ -271,7 +280,7 @@ void Player::Update()
 		SceneManager* scene = dynamic_cast<SceneManager*>(FindObject("SceneManager"));
 		scene->ChangeScene(SCENE_ID_CLEAR);
 	}
-	if (pstate == PLAYER_STATE::PLAYER_BRAKE&& Input::IsKey(DIK_Q))
+	if (pstate == PLAYER_STATE::PLAYER_BRAKE && Input::IsKey(DIK_Q))
 	{
 		SceneManager* scene = dynamic_cast<SceneManager*>(FindObject("SceneManager"));
 		scene->ChangeScene(SCENE_ID_CLEAR);
@@ -296,9 +305,18 @@ void Player::Release()
 
 void Player::OnCollision(GameObject* pTarget)
 {
-	XMVECTOR vPos = XMLoadFloat3(&transform_.position_);
-	XMMATRIX matRot = XMMatrixRotationY(XMConvertToRadians(transform_.rotate_.y));
-	XMVECTOR vMove = XMVector3TransformCoord(vFront, matRot);
+	if (pTarget->GetObjectName() == "Fish")
+	{
+		if (!isHit)
+		{
+			HitPoint -= 5.0f;
+			isHit = true;
+		}
+	}
+	else
+	{
+		isHit = false;
+	}
 
 	if (pTarget->GetObjectName() == "Aquariumtank")
 	{

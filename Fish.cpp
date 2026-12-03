@@ -7,7 +7,7 @@
 namespace
 {
     XMVECTOR vFront = { 0,0,1,0 };//金魚の前方向のベクトル
-    const float moveSpeed = 0.10f;
+    float moveSpeed = 0.10f;
     XMFLOAT3 fishposition;
 }
 
@@ -21,8 +21,8 @@ Fish::Fish(GameObject* parent)
 
 void Fish::Initialize()
 {
-	//hModel_ = Model::Load("Fish.fbx");
-    hModel_ = Model::Load("Goldfish.fbx");
+	hModel_ = Model::Load("Fish.fbx");
+    //hModel_ = Model::Load("Goldfish.fbx");
 	BoxCollider* collision = new BoxCollider(transform_.position_, XMFLOAT3{ 1.0f,1.0f,1.0f });
 	AddCollider(collision);
 	//transform_.position_ = { -3.0f,3.0f,0.0f };
@@ -50,12 +50,6 @@ void Fish::Update()
         static float RotY = 0.0f;
         transform_.rotate_.y += 2 * cosf(RotY);
         RotY += 0.001f;
-    }
-
-    if (fishCount > 30)
-    {
-        //SceneManager* scene = dynamic_cast<SceneManager*>(FindObject("SceneManager"));
-        //scene->ChangeScene(SCENE_ID_CLEAR);
     }
 }
 
