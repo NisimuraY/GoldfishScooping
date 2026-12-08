@@ -101,6 +101,8 @@
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="TitleScene.cpp" />
     <ClCompile Include="ClearScene.cpp" />
+    <ClCompile Include="UI.cpp" />
+    <ClCompile Include="Item.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\BoxCollider.h">
@@ -178,6 +180,8 @@
     <ClInclude Include="Player.h" />
     <ClInclude Include="TitleScene.h" />
     <ClInclude Include="ClearScene.h" />
+    <ClInclude Include="UI.h" />
+    <ClInclude Include="Item.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Assets\Shader\Simple2D.hlsl">

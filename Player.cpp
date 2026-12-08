@@ -280,7 +280,7 @@ void Player::Update()
 		SceneManager* scene = dynamic_cast<SceneManager*>(FindObject("SceneManager"));
 		scene->ChangeScene(SCENE_ID_CLEAR);
 	}
-	if (pstate == PLAYER_STATE::PLAYER_BRAKE && Input::IsKey(DIK_Q))
+	if (Input::IsKey(DIK_Q))
 	{
 		SceneManager* scene = dynamic_cast<SceneManager*>(FindObject("SceneManager"));
 		scene->ChangeScene(SCENE_ID_CLEAR);
@@ -324,6 +324,11 @@ void Player::OnCollision(GameObject* pTarget)
 		{
 			transform_.position_ = old_pos;
 		}
+	}
+
+	if (pTarget->GetObjectName() == "Clock")
+	{
+		PlayTime += 10.0f;
 	}
 }
 

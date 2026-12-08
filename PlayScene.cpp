@@ -4,6 +4,7 @@
 #include "Fish.h"
 #include "Aquariumtank.h"
 #include "UI.h"
+#include "Item.h"
 
 #include "Engine//Camera.h"
 #include "Engine/Input.h"
@@ -27,6 +28,7 @@ void PlayScene::Initialize()
 	}
 	Aquariumtank* pAquariumtank = Instantiate <Aquariumtank>(this);
 	UI* pUi = Instantiate <UI>(this);
+	Item* pItem = Instantiate <Item>(this);
 
 	Camera::SetPosition({ 0,20,-10 });
 	Camera::SetTarget({ 0,0,0 });
