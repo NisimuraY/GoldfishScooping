@@ -27,8 +27,13 @@ void PlayScene::Initialize()
 		Instantiate <Fish>(this);
 	}
 	Aquariumtank* pAquariumtank = Instantiate <Aquariumtank>(this);
+	
+	for (int i = 0; i < 3; i++)
+	{
+		Instantiate <Item>(this);
+	}
+	
 	UI* pUi = Instantiate <UI>(this);
-	Item* pItem = Instantiate <Item>(this);
 
 	Camera::SetPosition({ 0,20,-10 });
 	Camera::SetTarget({ 0,0,0 });

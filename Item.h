@@ -1,6 +1,13 @@
 #pragma once
 #include "Engine/GameObject.h"
 
+enum ITEM_TYPE
+{
+	ITEM_CLOCK,
+	ITEM_POI,
+	ITEM_TYPE_MAX
+};
+
 class Item :
 	public GameObject
 {
@@ -23,6 +30,8 @@ public:
 	void OnCollision(GameObject* pTarget);
 private:
 	int hModel_Clock;
+	int hModel_Poi;
 	bool PlayerHit;
+	ITEM_TYPE Item_Type;
 };
 

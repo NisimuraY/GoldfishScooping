@@ -9,14 +9,16 @@ namespace
 }
 
 Item::Item(GameObject* parent)
-	:GameObject(parent, "Clock"), hModel_Clock(-1), PlayerHit(false)
+	:GameObject(parent, "Clock"), hModel_Clock(-1), hModel_Poi(-1), PlayerHit(false),
+	Item_Type(static_cast<ITEM_TYPE>(rand() % ITEM_TYPE_MAX))
 {
 }
 
 void Item::Initialize()
 {
 	hModel_Clock = Model::Load("Clock.fbx");
-	
+	hModel_Poi = Model::Load("Poi.fbx");
+
 	BoxCollider* collision = new BoxCollider(
 		XMFLOAT3{ transform_.position_.x,
 				  transform_.position_.y,
@@ -30,7 +32,7 @@ void Item::Initialize()
 	transform_.position_.z = (float)(rand() % 30 - 15);
 
 	transform_.scale_ = { 1.0f,1.0f,1.0f };
-	transform_.rotate_ = { 0.0f,180.0f,0.0f };
+	transform_.rotate_.y = (float)(rand() % 360);
 
 	PlayerHit = false;
 }
@@ -52,7 +54,16 @@ void Item::Update()
 void Item::Draw()
 {
 	Model::SetTransform(hModel_Clock, transform_);
-	Model::Draw(hModel_Clock);
+	if (Item_Type == ITEM_TYPE::ITEM_CLOCK)
+	{
+		Model::Draw(hModel_Clock);
+		Model::SetTransform(hModel_Clock, transform_);
+	}
+	else if (Item_Type == ITEM_TYPE::ITEM_POI)
+	{
+		Model::Draw(hModel_Poi);
+		Model::SetTransform(hModel_Poi, transform_);
+	}
 }
 
 void Item::Release()
