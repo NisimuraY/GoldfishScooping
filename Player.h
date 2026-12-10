@@ -35,9 +35,9 @@ public:
 						 transform_Owan.position_.z };
 	}
 
-	float SetHitPoint() { return HitPoint; }
-
-	float SetTimer() { return PlayTime; }
+	float GetHitPoint() { return HitPoint; }
+	float GetTimer() { return PlayTime; }
+	void AddPlayTime(float time);
 
 private:
 	int hModel_;

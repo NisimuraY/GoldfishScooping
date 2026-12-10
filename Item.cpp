@@ -1,4 +1,5 @@
 #include "Item.h"
+#include "Player.h"
 #include "Engine/Model.h"
 
 namespace
@@ -8,7 +9,7 @@ namespace
 }
 
 Item::Item(GameObject* parent)
-	:GameObject(parent, "Clock"), hModel_Clock(-1)
+	:GameObject(parent, "Clock"), hModel_Clock(-1), PlayerHit(false)
 {
 }
 
@@ -30,6 +31,8 @@ void Item::Initialize()
 
 	transform_.scale_ = { 1.0f,1.0f,1.0f };
 	transform_.rotate_ = { 0.0f,180.0f,0.0f };
+
+	PlayerHit = false;
 }
 
 void Item::Update()
@@ -38,11 +41,9 @@ void Item::Update()
 	XMMATRIX matRot = XMMatrixRotationY(XMConvertToRadians(transform_.rotate_.y));
 	XMVECTOR vMove = XMVector3TransformCoord(vFront, matRot);
 
-	vPos = vPos + moveSpeed * vMove;
-	XMStoreFloat3(&transform_.position_, vPos);//ストア:書き込み(格納)
+	//vPos = vPos + moveSpeed * vMove;
+	//XMStoreFloat3(&transform_.position_, vPos);//ストア:書き込み(格納)
 
-	transform_.position_ = transform_.position_;
-	
 	static float RotY = 0.0f;
 	transform_.rotate_.y += 2 * cosf(RotY);
 	RotY += 0.001f;
@@ -60,9 +61,15 @@ void Item::Release()
 
 void Item::OnCollision(GameObject* pTarget)
 {
-	if (pTarget->GetObjectName() == "Player")
-	{
+	Player* player = dynamic_cast<Player*>(FindObject("Player"));
 
+	if (pTarget->GetObjectName() == "Player")
+	{		
+		if (!PlayerHit)
+		{
+			player->AddPlayTime(10.0f);
+			PlayerHit = true;
+		}
 		KillMe();
 	}
 }

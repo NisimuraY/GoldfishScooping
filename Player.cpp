@@ -46,12 +46,14 @@ namespace
 	float old_rot_x = 0.0f;
 
 	bool isHit;
+
+	float PlusTime;
 }
 
 PLAYER_STATE pstate = PLAYER_STATE::PLAYER_IDLE;
 
 Player::Player(GameObject* parent)
-	:GameObject(parent, "Player"), hModel_(-1), camType_(FIXED_CAM)
+	:GameObject(parent, "Player"), hModel_(-1), camType_(TPS_CAM)
 {
 }
 
@@ -61,12 +63,12 @@ void Player::Initialize()
 	hModel_ = Model::Load("Poi.fbx");
 	BoxCollider* collision = new BoxCollider{
 		XMFLOAT3{transform_.position_},
-		XMFLOAT3{2.0f,0.3f,2.0f}
+		XMFLOAT3{2.2f,0.2f,2.2f}
 	};
 	AddCollider(collision);
 	BoxCollider* collision2 = new BoxCollider{
-		XMFLOAT3{transform_.position_.x ,transform_.position_.y,transform_.position_.z + 1.23f},
-		XMFLOAT3{1.6f,0.3f,0.5f}
+		XMFLOAT3{transform_.position_.x ,transform_.position_.y,transform_.position_.z + 1.35f},
+		XMFLOAT3{1.6f,0.2f,0.5f}
 	};
 	AddCollider(collision2);
 
@@ -81,13 +83,13 @@ void Player::Initialize()
 	ScPosY = 0.0f;
 
 	hModel_Owan = Model::Load("Owan.fbx");
-	transform_.position_ = { 3.0f,4.0f,-10.0f };
+	transform_.position_ = { 3.0f,4.1f,-10.0f };
 	transform_.rotate_ = { 0.0f,0.0f,0.0f };
 	transform_.scale_ = { 0.6f,0.6f,0.6f };
 	transform_Owan.position_ = { 0.0f,3.8f,0.0f };
 	transform_Owan.scale_ = { 4.0f,2.0f,2.0f };
 
-	isHit = false;
+	PlusTime = 0.0f;
 }
 
 void Player::Update()
@@ -305,19 +307,6 @@ void Player::Release()
 
 void Player::OnCollision(GameObject* pTarget)
 {
-	if (pTarget->GetObjectName() == "Fish")
-	{
-		if (!isHit)
-		{
-			HitPoint -= 5.0f;
-			isHit = true;
-		}
-	}
-	else
-	{
-		isHit = false;
-	}
-
 	if (pTarget->GetObjectName() == "Aquariumtank")
 	{
 		if (!Input::IsKeyDown(DIK_A) && !Input::IsKeyDown(DIK_S))
@@ -326,10 +315,11 @@ void Player::OnCollision(GameObject* pTarget)
 		}
 	}
 
-	if (pTarget->GetObjectName() == "Clock")
-	{
-		PlayTime += 10.0f;
-	}
+}
+
+void Player::AddPlayTime(float time)
+{
+	PlayTime += time;
 }
 
 void Player::SetFixedCam()

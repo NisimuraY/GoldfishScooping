@@ -23,5 +23,6 @@ public:
 	void OnCollision(GameObject* pTarget);
 private:
 	int hModel_Clock;
+	bool PlayerHit;
 };
 

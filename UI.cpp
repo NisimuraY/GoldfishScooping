@@ -68,12 +68,12 @@ void UI::Update()
 
 	number_height = fish->SetFishCount();
 
-	consumptionHP = player->SetHitPoint();
+	consumptionHP = player->GetHitPoint();
 	restHP = FullHP * (consumptionHP / 100);
 
-	consumptionHP = player->SetHitPoint();
+	consumptionHP = player->GetHitPoint();
 
-	Time = player->SetTimer();
+	Time = player->GetTimer();
 
 	static float a = 0.0f;
 	a = 100.0f - consumptionHP;
