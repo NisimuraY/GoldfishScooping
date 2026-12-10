@@ -37,6 +37,7 @@ public:
 
 	float GetHitPoint() { return HitPoint; }
 	float GetTimer() { return PlayTime; }
+	void AddHitPoint(float HP);
 	void AddPlayTime(float time);
 
 private:

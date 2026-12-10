@@ -25,9 +25,9 @@ namespace
 	const float TPS_CAM_BACK_BIAS = 14.0;//三人称カメラの後方バイアス
 	enum CAM_TYPE
 	{
-		FIXED_CAM,
-		TPS_CAM,
 		TPS_CAMROT,
+		TPS_CAM,
+		FIXED_CAM,
 		CAM_TYPE_MAX
 	};
 
@@ -53,7 +53,7 @@ namespace
 PLAYER_STATE pstate = PLAYER_STATE::PLAYER_IDLE;
 
 Player::Player(GameObject* parent)
-	:GameObject(parent, "Player"), hModel_(-1), camType_(TPS_CAM)
+	:GameObject(parent, "Player"), hModel_(-1), camType_(TPS_CAMROT)
 {
 }
 
@@ -67,10 +67,33 @@ void Player::Initialize()
 	};
 	AddCollider(collision);
 	BoxCollider* collision2 = new BoxCollider{
-		XMFLOAT3{transform_.position_.x ,transform_.position_.y,transform_.position_.z + 1.35f},
+		XMFLOAT3{transform_.position_.x ,
+				 transform_.position_.y,
+				 transform_.position_.z + 1.35f},
 		XMFLOAT3{1.6f,0.2f,0.5f}
 	};
 	AddCollider(collision2);
+	BoxCollider* collision3 = new BoxCollider{
+		XMFLOAT3{transform_.position_.x ,	
+				 transform_.position_.y,
+				 transform_.position_.z - 1.35f},
+		XMFLOAT3{1.6f,0.2f,0.5f}
+	};
+	AddCollider(collision3);
+	BoxCollider* collision4 = new BoxCollider{
+		XMFLOAT3{transform_.position_.x - 1.35f,
+				 transform_.position_.y,
+				 transform_.position_.z},
+		XMFLOAT3{0.5f,0.2f,1.6f}
+	};
+	AddCollider(collision4);
+	BoxCollider* collision5 = new BoxCollider{
+		XMFLOAT3{transform_.position_.x + 1.35f ,
+				 transform_.position_.y,
+				 transform_.position_.z},
+		XMFLOAT3{0.5f,0.2f,1.6f}
+	};
+	AddCollider(collision5);
 
 	hModel_Brake = Model::Load("Poi_Brake.fbx");
 
@@ -83,9 +106,11 @@ void Player::Initialize()
 	ScPosY = 0.0f;
 
 	hModel_Owan = Model::Load("Owan.fbx");
+	
 	transform_.position_ = { 3.0f,4.1f,-10.0f };
 	transform_.rotate_ = { 0.0f,0.0f,0.0f };
 	transform_.scale_ = { 0.6f,0.6f,0.6f };
+	
 	transform_Owan.position_ = { 0.0f,3.8f,0.0f };
 	transform_Owan.scale_ = { 4.0f,2.0f,2.0f };
 
@@ -94,7 +119,7 @@ void Player::Initialize()
 
 void Player::Update()
 {
-	if (Input::IsKeyDown(DIK_T))
+	if (Input::IsKeyDown(DIK_R))
 	{
 		transform_.position_ = { 3.0f,3.8f,-10.0f };
 		transform_.rotate_ = { 0.0f,0.0f,0.0f };
@@ -317,9 +342,16 @@ void Player::OnCollision(GameObject* pTarget)
 
 }
 
+void Player::AddHitPoint(float HP)
+{
+	if (HitPoint + HP > 100.0f) HitPoint = 100.0f;
+	else HitPoint += HP;
+}
+
 void Player::AddPlayTime(float time)
 {
-	PlayTime += time;
+	if (PlayTime + time > 61.0f) PlayTime = 61.0f;
+	else PlayTime += time;
 }
 
 void Player::SetFixedCam()

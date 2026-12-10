@@ -22,6 +22,7 @@ PlayScene::PlayScene(GameObject * parent)
 void PlayScene::Initialize()
 {
 	Player* pPlayer = Instantiate<Player>(this);
+
 	for (int i = 0; i < 108; i++)
 	{
 		Instantiate <Fish>(this);
@@ -32,7 +33,7 @@ void PlayScene::Initialize()
 	{
 		Instantiate <Item>(this);
 	}
-	
+
 	UI* pUi = Instantiate <UI>(this);
 
 	Camera::SetPosition({ 0,20,-10 });
@@ -42,7 +43,10 @@ void PlayScene::Initialize()
 //çXêV
 void PlayScene::Update()
 {
-	
+	if (Input::IsKeyDown(DIK_F))
+	{
+		Instantiate <Item>(this);
+	}
 }
 
 //ï`âÊ

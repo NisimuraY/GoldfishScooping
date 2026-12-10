@@ -17,18 +17,32 @@ Item::Item(GameObject* parent)
 void Item::Initialize()
 {
 	hModel_Clock = Model::Load("Clock.fbx");
-	hModel_Poi = Model::Load("Poi.fbx");
+	hModel_Poi = Model::Load("Poi_Item.fbx");
 
-	BoxCollider* collision = new BoxCollider(
-		XMFLOAT3{ transform_.position_.x,
-				  transform_.position_.y,
-				  transform_.position_.z },
-		XMFLOAT3{ 2.0f,2.0f,2.0f }
-	);
-	AddCollider(collision);
+	if (Item_Type == ITEM_TYPE::ITEM_CLOCK)
+	{
+		BoxCollider* collision = new BoxCollider(
+			XMFLOAT3{ transform_.position_.x,
+					  transform_.position_.y,
+					  transform_.position_.z },
+			XMFLOAT3{ 2.0f,2.0f,2.0f }
+		);
+		AddCollider(collision);
+	}
+
+	if (Item_Type == ITEM_TYPE::ITEM_POI)
+	{
+		BoxCollider* collision = new BoxCollider(
+			XMFLOAT3{ transform_.position_.x,
+					  transform_.position_.y,
+					  transform_.position_.z },
+			XMFLOAT3{ 1.0f, 2.0f,1.0f }
+		);
+		AddCollider(collision);
+	}
 
 	transform_.position_.x = (float)(rand() % 30 - 15);
-	transform_.position_.y = (float)(3.0f);
+	transform_.position_.y = (float)(2.7f);
 	transform_.position_.z = (float)(rand() % 30 - 15);
 
 	transform_.scale_ = { 1.0f,1.0f,1.0f };
@@ -43,8 +57,8 @@ void Item::Update()
 	XMMATRIX matRot = XMMatrixRotationY(XMConvertToRadians(transform_.rotate_.y));
 	XMVECTOR vMove = XMVector3TransformCoord(vFront, matRot);
 
-	//vPos = vPos + moveSpeed * vMove;
-	//XMStoreFloat3(&transform_.position_, vPos);//ストア:書き込み(格納)
+	vPos = vPos + moveSpeed * vMove;
+	XMStoreFloat3(&transform_.position_, vPos);//ストア:書き込み(格納)
 
 	static float RotY = 0.0f;
 	transform_.rotate_.y += 2 * cosf(RotY);
@@ -76,11 +90,23 @@ void Item::OnCollision(GameObject* pTarget)
 
 	if (pTarget->GetObjectName() == "Player")
 	{		
-		if (!PlayerHit)
+		if (Item_Type == ITEM_TYPE::ITEM_CLOCK && !PlayerHit)
 		{
 			player->AddPlayTime(10.0f);
 			PlayerHit = true;
 		}
+
+		if (Item_Type == ITEM_TYPE::ITEM_POI && !PlayerHit)
+		{
+			player->AddHitPoint(25.0f);
+			PlayerHit = true;
+		}
+
 		KillMe();
+	}
+
+	if (pTarget->GetObjectName() == "Aquariumtank")
+	{
+		transform_.rotate_.y += 180.0f;
 	}
 }

@@ -88,7 +88,7 @@ void Fish::OnCollision(GameObject* pTarget)
                 transform_.rotate_.z = 90.0f;
             }
 
-            if (Input::IsKey(DIK_R))
+            if (Input::IsKey(DIK_D))
             {
                 Hit2 = true;
             }
@@ -102,9 +102,9 @@ void Fish::OnCollision(GameObject* pTarget)
                 fishCount += 1;
 
                 transform_.position_ = {
-                    fishposition.x + (fishCount % 5) - 3,
-                    fishposition.y,
-                    fishposition.z - (fishCount / 5)
+                    fishposition.x/* + (fishCount % 5) - 3*/,
+                    fishposition.y + fishCount * 5,
+                    fishposition.z /*- (fishCount / 5)*/
                 };
             }
         }
