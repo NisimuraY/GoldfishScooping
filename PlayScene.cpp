@@ -23,7 +23,7 @@ void PlayScene::Initialize()
 {
 	Player* pPlayer = Instantiate<Player>(this);
 
-	for (int i = 0; i < 108; i++)
+	for (int i = 0; i < 88; i++)
 	{
 		Instantiate <Fish>(this);
 	}
