@@ -24,16 +24,16 @@ void PlayScene::Initialize()
 {
 	Player* pPlayer = Instantiate<Player>(this);
 
-	for (int i = 0; i < 88; i++)
+	for (int i = 0; i < 80; i++)
 	{
 		Instantiate <Fish>(this);
 	}
 	Aquariumtank* pAquariumtank = Instantiate <Aquariumtank>(this);
 	
-	for (int i = 0; i < 3; i++)
-	{
-		Instantiate <Item>(this);
-	}
+	//for (int i = 0; i < 3; i++)
+	//{
+	//	Instantiate <Item>(this);
+	//}
 
 	UI* pUi = Instantiate <UI>(this);
 

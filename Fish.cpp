@@ -1,19 +1,20 @@
 #include "Fish.h"
 #include "Player.h"
+#include "Timer.h"
 #include "Engine/Input.h"
 #include "Engine/SceneManager.h"
 
 namespace
 {
     XMVECTOR vFront = { 0,0,1,0 };//金魚の前方向のベクトル
-    float moveSpeed = 0.10f;
     XMFLOAT3 fishposition;
+    float deltaTime = 0.0f;
 }
 
 int Fish::fishCount = 0;
 
 Fish::Fish(GameObject* parent)
-    :GameObject(parent, "Fish"), hModel_(-1),
+    :GameObject(parent, "Fish"), hModel_(-1), moveSpeed(0.1f), nextTime(0.0f),
     Hit(false), Hit2(false), fstate(FISH_STATE::FISH_SWIMMING)
 {
 }
@@ -35,6 +36,8 @@ void Fish::Initialize()
     transform_.rotate_.y = (float)(rand() % 360);
 
     fishCount = 0;
+
+    nextTime = (float)(rand() % 3 + 1);
 }
 
 void Fish::Update()
@@ -48,10 +51,18 @@ void Fish::Update()
     if (fstate == FISH_STATE::FISH_SWIMMING) {
         vPos = vPos + moveSpeed * vMove;
         XMStoreFloat3(&transform_.position_, vPos);//ストア:書き込み(格納)
-
-        static float RotY = 0.0f;
-        transform_.rotate_.y += 2 * cosf(RotY);
-        RotY += 0.001f;
+        
+        deltaTime = Timer::GetDeltaTime();
+        if (nextTime > 0.0f)
+        {
+            nextTime -= 1.0f * deltaTime;
+        }
+        if (nextTime <= 0.0f)
+        {
+            transform_.rotate_.y = (float)(rand() % 360);
+            nextTime = (float)(rand() % 3 + 1);
+            moveSpeed = (float)(rand() % 8 + 10) / 100.0f;
+        }
     }
 }
 
