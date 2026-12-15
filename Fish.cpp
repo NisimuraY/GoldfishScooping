@@ -1,7 +1,6 @@
 #include "Fish.h"
 #include "Player.h"
 #include "Engine/Input.h"
-#include "Engine/Model.h"
 #include "Engine/SceneManager.h"
 
 namespace
@@ -14,24 +13,26 @@ namespace
 int Fish::fishCount = 0;
 
 Fish::Fish(GameObject* parent)
-	:GameObject(parent,"Fish"), hModel_(-1),
-    Hit(false),Hit2(false),fstate(FISH_STATE::FISH_SWIMMING)
+    :GameObject(parent, "Fish"), hModel_(-1),
+    Hit(false), Hit2(false), fstate(FISH_STATE::FISH_SWIMMING)
 {
 }
 
 void Fish::Initialize()
 {
-	hModel_ = Model::Load("Fish.fbx");
-    //hModel_ = Model::Load("Goldfish.fbx");
-	BoxCollider* collision = new BoxCollider(transform_.position_, XMFLOAT3{ 1.0f,1.0f,1.0f });
-	AddCollider(collision);
+    //hModel_ = Model::Load("Fish.fbx");
+    hModel_ = fishTexture_;
+    BoxCollider* collision = new BoxCollider(transform_.position_, XMFLOAT3{ 1.0f,1.0f,1.0f });
+    AddCollider(collision);
 
-	//transform_.position_ = { -3.0f,3.0f,0.0f };
-	transform_.position_.x = (float)(rand() % 30 - 15);
-	transform_.position_.y = (float)(3.0f);
-	transform_.position_.z = (float)(rand() % 30 - 15);
+    //transform_.position_ = { -3.0f,3.0f,0.0f };
+    transform_.position_.x = (float)(rand() % 30 - 15);
+    transform_.position_.y = (float)(3.0f);
+    transform_.position_.z = (float)(rand() % 30 - 15);
 
-    transform_.rotate_.y = (float)(rand() % 360 );
+    transform_.scale_ = { 0.5f,0.5f,0.5f };
+
+    transform_.rotate_.y = (float)(rand() % 360);
 
     fishCount = 0;
 }
@@ -56,8 +57,8 @@ void Fish::Update()
 
 void Fish::Draw()
 {
-	Model::SetTransform(hModel_, transform_);
-	Model::Draw(hModel_);
+    Model::SetTransform(hModel_, transform_);
+    Model::Draw(hModel_);
 }
 
 void Fish::Release()

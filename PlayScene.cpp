@@ -5,6 +5,7 @@
 #include "Aquariumtank.h"
 #include "UI.h"
 #include "Item.h"
+#include "Timer.h"
 
 #include "Engine//Camera.h"
 #include "Engine/Input.h"
@@ -38,14 +39,31 @@ void PlayScene::Initialize()
 
 	Camera::SetPosition({ 0,20,-10 });
 	Camera::SetTarget({ 0,0,0 });
+	
+	Timer::Initialize();
+
+	PlayTime = 61.0f;
 }
 
 //çXêV
 void PlayScene::Update()
 {
+	Timer::Update();
+
 	if (Input::IsKeyDown(DIK_F))
 	{
 		Instantiate <Item>(this);
+	}
+
+	// PlayTimeÇÕñàïb1Ç∏Ç¬å∏ÇÁÇ∑
+	if (PlayTime > 0.0f) {
+		PlayTime -= 1.0f * Timer::GetDeltaTime();
+	}
+
+	if (PlayTime <= 0.0f)
+	{
+		SceneManager* scene = dynamic_cast<SceneManager*>(FindObject("SceneManager"));
+		scene->ChangeScene(SCENE_ID_CLEAR);
 	}
 }
 
@@ -58,4 +76,10 @@ void PlayScene::Draw()
 //äJï˙
 void PlayScene::Release()
 {
+}
+
+void PlayScene::AddPlayTime(float time)
+{
+	if (PlayTime + time > 61.0f) PlayTime = 61.0f;
+	else PlayTime += time;
 }

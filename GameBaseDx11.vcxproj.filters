@@ -103,6 +103,7 @@
     <ClCompile Include="ClearScene.cpp" />
     <ClCompile Include="UI.cpp" />
     <ClCompile Include="Item.cpp" />
+    <ClCompile Include="Timer.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\BoxCollider.h">
@@ -182,6 +183,7 @@
     <ClInclude Include="ClearScene.h" />
     <ClInclude Include="UI.h" />
     <ClInclude Include="Item.h" />
+    <ClInclude Include="Timer.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Assets\Shader\Simple2D.hlsl">

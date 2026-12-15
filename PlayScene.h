@@ -20,4 +20,11 @@ public:
 
 	//ŠJ•ú
 	void Release() override;
+
+	float GetPlayTime() { return PlayTime; }
+
+	void AddPlayTime(float time);
+
+private:
+	float PlayTime;
 };

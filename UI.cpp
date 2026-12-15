@@ -2,6 +2,8 @@
 #include "Player.h"
 #include "Fish.h"
 
+#include "PlayScene.h"
+
 #include "Engine/Image.h"
 #include "Engine/Input.h"
 
@@ -65,15 +67,14 @@ void UI::Update()
 {
 	Player* player = dynamic_cast<Player*>(FindObject("Player"));
 	Fish* fish = dynamic_cast<Fish*>(FindObject("Fish"));
+	PlayScene* playScene = dynamic_cast<PlayScene*>(FindObject("PlayScene"));
 
 	number_height = fish->SetFishCount();
 
 	consumptionHP = player->GetHitPoint();
 	restHP = FullHP * (consumptionHP / 100);
 
-	consumptionHP = player->GetHitPoint();
-
-	Time = player->GetTimer();
+	Time = playScene->GetPlayTime();
 
 	static float a = 0.0f;
 	a = 100.0f - consumptionHP;

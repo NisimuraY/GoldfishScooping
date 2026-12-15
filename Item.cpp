@@ -1,5 +1,6 @@
 #include "Item.h"
 #include "Player.h"
+#include "PlayScene.h"
 #include "Engine/Model.h"
 
 namespace
@@ -45,7 +46,8 @@ void Item::Initialize()
 	transform_.position_.y = (float)(2.7f);
 	transform_.position_.z = (float)(rand() % 30 - 15);
 
-	transform_.scale_ = { 1.0f,1.0f,1.0f };
+	transform_.scale_ = { 0.8f,0.8f,0.8f };
+
 	transform_.rotate_.y = (float)(rand() % 360);
 
 	PlayerHit = false;
@@ -87,12 +89,13 @@ void Item::Release()
 void Item::OnCollision(GameObject* pTarget)
 {
 	Player* player = dynamic_cast<Player*>(FindObject("Player"));
+	PlayScene* playScene = dynamic_cast<PlayScene*>(FindObject("PlayScene"));
 
 	if (pTarget->GetObjectName() == "Player")
 	{		
 		if (Item_Type == ITEM_TYPE::ITEM_CLOCK && !PlayerHit)
 		{
-			player->AddPlayTime(10.0f);
+			playScene->AddPlayTime(10.0f);
 			PlayerHit = true;
 		}
 

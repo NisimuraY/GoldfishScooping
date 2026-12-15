@@ -36,9 +36,7 @@ public:
 	}
 
 	float GetHitPoint() { return HitPoint; }
-	float GetTimer() { return PlayTime; }
 	void AddHitPoint(float HP);
-	void AddPlayTime(float time);
 
 private:
 	int hModel_;
@@ -46,7 +44,6 @@ private:
 	int hModel_Owan;
 	int camType_;
 	float HitPoint;
-	float PlayTime;
 	void SetFixedCam();//固定カメラの処理
 	Transform transform_Owan;
 };

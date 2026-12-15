@@ -1,11 +1,10 @@
 #include "Player.h"
 #include "Fish.h"
+#include "Timer.h"
 #include "Engine/Camera.h"
 #include "Engine/Input.h"
 #include "Engine/Model.h"
 #include "Engine/SceneManager.h"
-
-#include <time.h>
 
 namespace
 {
@@ -32,8 +31,6 @@ namespace
 	};
 
 
-	clock_t ElapsedTime;
-
 	float ScPosY;
 	bool scoop = false;
 
@@ -47,7 +44,6 @@ namespace
 
 	bool isHit;
 
-	float PlusTime;
 }
 
 PLAYER_STATE pstate = PLAYER_STATE::PLAYER_IDLE;
@@ -98,9 +94,6 @@ void Player::Initialize()
 	hModel_Brake = Model::Load("Poi_Brake.fbx");
 
 	HitPoint = 100.0f;
-	ElapsedTime = clock();
-
-	PlayTime = 61.0f;
 
 	pstate = PLAYER_STATE::PLAYER_IDLE;
 	ScPosY = 0.0f;
@@ -114,7 +107,6 @@ void Player::Initialize()
 	transform_Owan.position_ = { 0.0f,3.8f,0.0f };
 	transform_Owan.scale_ = { 4.0f,2.0f,2.0f };
 
-	PlusTime = 0.0f;
 }
 
 void Player::Update()
@@ -282,30 +274,15 @@ void Player::Update()
 		}
 	}
 
-	clock_t currentTime = clock();
-	// 前回のフレームからの経過時間（秒）を計算
-	float deltaTime = (float)(currentTime - ElapsedTime) / CLOCKS_PER_SEC;
-	ElapsedTime = currentTime; // 毎フレーム時間を更新する
-
-	// PlayTimeは状態に関わらず毎秒1ずつ減らす
-	if (PlayTime > 0.0f) {
-		PlayTime -= 1.0f * deltaTime;
-	}
-
 	// 水中（SCOOP状態）のときだけHPを減らす
 	if (pstate == PLAYER_STATE::PLAYER_SCOOP || pstate == PLAYER_STATE::PLAYER_SCOOP2) {
 		if (HitPoint > 0) {
-			HitPoint -= 10.0f * deltaTime;
+			HitPoint -= 10.0f * Timer::GetDeltaTime();
 		}
 	}
 
 	if (HitPoint <= 0.0f && pstate == PLAYER_STATE::PLAYER_IDLE) {
 		pstate = PLAYER_STATE::PLAYER_BRAKE;
-	}
-	if (PlayTime <= 0.0f)
-	{
-		SceneManager* scene = dynamic_cast<SceneManager*>(FindObject("SceneManager"));
-		scene->ChangeScene(SCENE_ID_CLEAR);
 	}
 	if (Input::IsKey(DIK_Q))
 	{
@@ -346,12 +323,6 @@ void Player::AddHitPoint(float HP)
 {
 	if (HitPoint + HP > 100.0f) HitPoint = 100.0f;
 	else HitPoint += HP;
-}
-
-void Player::AddPlayTime(float time)
-{
-	if (PlayTime + time > 61.0f) PlayTime = 61.0f;
-	else PlayTime += time;
 }
 
 void Player::SetFixedCam()

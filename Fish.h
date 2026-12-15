@@ -1,4 +1,5 @@
 #pragma once
+#include "Engine/Model.h"
 #include "Engine/GameObject.h"
 
 enum FISH_STATE
@@ -32,6 +33,7 @@ public:
 	int SetFishCount() { return fishCount; }
 private:
 	int hModel_;
+	int fishTexture_ = Model::Load("Goldfish.fbx");
 	static int fishCount;
 	bool Hit;
 	bool Hit2;
