@@ -60,7 +60,7 @@ void Fish::Update()
         if (nextTime <= 0.0f)
         {
             transform_.rotate_.y = (float)(rand() % 360);
-            nextTime = (float)(rand() % 3 + 1);
+            nextTime = (float)(rand() % 300 + 100) /100.0f;
             moveSpeed = (float)(rand() % 8 + 10) / 100.0f;
         }
     }
