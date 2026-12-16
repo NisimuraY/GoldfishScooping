@@ -14,8 +14,8 @@ namespace
 int Fish::fishCount = 0;
 
 Fish::Fish(GameObject* parent)
-    :GameObject(parent, "Fish"), hModel_(-1), moveSpeed(0.1f), nextTime(0.0f),
-    Hit(false), Hit2(false), fstate(FISH_STATE::FISH_SWIMMING)
+    :GameObject(parent, "Fish"), hModel_(-1), moveSpeed(0.1f), nextTime(0.0f), nextRotation_y(0.0f),
+    old_pos({ 0.0f,0.0f,0.0f }), Hit(false), Hit2(false), fstate(FISH_STATE::FISH_SWIMMING)
 {
 }
 
@@ -28,10 +28,10 @@ void Fish::Initialize()
 
     //transform_.position_ = { -3.0f,3.0f,0.0f };
     transform_.position_.x = (float)(rand() % 30 - 15);
-    transform_.position_.y = (float)(3.0f);
+    transform_.position_.y = 2.8f + (float)(rand() % 40 - 20) / 100.0f;
     transform_.position_.z = (float)(rand() % 30 - 15);
 
-    transform_.scale_ = { 0.5f,0.5f,0.5f };
+    transform_.scale_ = { 0.6f,0.6f,0.6f };
 
     transform_.rotate_.y = (float)(rand() % 360);
 
@@ -49,19 +49,33 @@ void Fish::Update()
     XMVECTOR vMove = XMVector3TransformCoord(vFront, matRot);
 
     if (fstate == FISH_STATE::FISH_SWIMMING) {
+        
+        old_pos = transform_.position_;
+
         vPos = vPos + moveSpeed * vMove;
         XMStoreFloat3(&transform_.position_, vPos);//ストア:書き込み(格納)
         
         deltaTime = Timer::GetDeltaTime();
+
+        if (nextRotation_y > transform_.rotate_.y) transform_.rotate_.y += (float)(rand() % 3 + 1);
+        if (nextRotation_y < transform_.rotate_.y) transform_.rotate_.y -= (float)(rand() % 3 + 1);
+        
         if (nextTime > 0.0f)
         {
             nextTime -= 1.0f * deltaTime;
         }
         if (nextTime <= 0.0f)
         {
-            transform_.rotate_.y = (float)(rand() % 360);
-            nextTime = (float)(rand() % 300 + 100) /100.0f;
-            moveSpeed = (float)(rand() % 8 + 10) / 100.0f;
+            if (moveSpeed > 0.1f)
+            {
+                moveSpeed -= 0.05f * deltaTime;
+            }
+            if (moveSpeed <= 0.1f)
+            {
+                nextRotation_y = (float)(rand() % 360);
+                nextTime = (float)(rand() % 300 + 100) / 100.0f;
+                moveSpeed = (float)(rand() % 8 + 10) / 100.0f;
+            }
         }
     }
 }
@@ -124,6 +138,8 @@ void Fish::OnCollision(GameObject* pTarget)
 
     if (pTarget->GetObjectName() == "Aquariumtank")
     {
+        nextRotation_y = transform_.rotate_.y + 180.0f;
         transform_.rotate_.y += 180.0f;
+        transform_.position_ = old_pos;
     }
 }

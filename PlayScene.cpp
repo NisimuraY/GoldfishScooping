@@ -42,7 +42,7 @@ void PlayScene::Initialize()
 	
 	Timer::Initialize();
 
-	PlayTime = 61.0f;
+	PlayTime = 161.0f;
 }
 
 //çXêV

@@ -148,7 +148,7 @@ void Player::Update()
 							transform_.position_.y,
 							transform_.position_.z };//ポイの位置をカメラの位置にする
 
-		XMVECTOR vCAM = { 0.0f,2.0f,-6.0f,0.0f };//カメラの位置をポイの位置より少し後ろにする
+		XMVECTOR vCAM = { 0.0f,0.5f,-3.0f,0.0f };//カメラの位置をポイの位置より少し後ろにする
 
 		vCAM = XMVector3TransformCoord(vCAM, matRot);//ポイの回転をカメラに反映させる
 		XMStoreFloat3(&camPos, vPos + vCAM);//カメラの位置をポイの位置に反映させる
@@ -277,7 +277,7 @@ void Player::Update()
 	// 水中（SCOOP状態）のときだけHPを減らす
 	if (pstate == PLAYER_STATE::PLAYER_SCOOP || pstate == PLAYER_STATE::PLAYER_SCOOP2) {
 		if (HitPoint > 0) {
-			HitPoint -= 10.0f * Timer::GetDeltaTime();
+			HitPoint -= 10.1f * Timer::GetDeltaTime();
 		}
 	}
 

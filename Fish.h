@@ -35,8 +35,10 @@ private:
 	int hModel_;
 	int fishTexture_ = Model::Load("Goldfish.fbx");
 	static int fishCount;
+	XMFLOAT3 old_pos;
 	float moveSpeed;
 	float nextTime;
+	float nextRotation_y;
 	bool Hit;
 	bool Hit2;
 	FISH_STATE fstate;
