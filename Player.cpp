@@ -300,7 +300,7 @@ void Player::Draw()
 	if (pstate == PLAYER_STATE::PLAYER_BRAKE)Model::Draw(hModel_Brake);
 
 	Model::SetTransform(hModel_Owan, transform_Owan);
-	Model::Draw(hModel_Owan);
+	//Model::Draw(hModel_Owan);
 }
 
 void Player::Release()

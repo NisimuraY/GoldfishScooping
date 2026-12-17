@@ -126,12 +126,12 @@ void Fish::OnCollision(GameObject* pTarget)
             if (Hit && Hit2)
             {
                 fishCount += 1;
-
-                transform_.position_ = {
-                    fishposition.x/* + (fishCount % 5) - 3*/,
-                    fishposition.y + fishCount * 1+0.5f,
-                    fishposition.z /*- (fishCount / 5)*/
-                };
+                KillMe();
+                //transform_.position_ = {
+                //    fishposition.x/* + (fishCount % 5) - 3*/,
+                //    fishposition.y + fishCount * 1+0.5f,
+                //    fishposition.z /*- (fishCount / 5)*/
+                //};
             }
         }
     }
