@@ -9,13 +9,16 @@ namespace
     XMVECTOR vFront = { 0,0,1,0 };//金魚の前方向のベクトル
     XMFLOAT3 fishposition;
     float deltaTime = 0.0f;
+    XMVECTOR vPos;
+    XMMATRIX matRot;
+    XMVECTOR vMove;
 }
 
 int Fish::fishCount = 0;
 
 Fish::Fish(GameObject* parent)
     :GameObject(parent, "Fish"), hModel_(-1), moveSpeed(0.1f), nextTime(0.0f), nextRotation_y(0.0f),
-    old_pos({ 0.0f,0.0f,0.0f }), Hit(false), Hit2(false), fstate(FISH_STATE::FISH_SWIMMING)
+    old_pos({ 0.0f,0.0f,0.0f }), Hit(false), Hit2(false), FishHit(false), fstate(FISH_STATE::FISH_SWIMMING)
 {
 }
 
@@ -44,22 +47,24 @@ void Fish::Update()
 {
     Player* player = dynamic_cast<Player*>(FindObject("Player"));
 
-    XMVECTOR vPos = XMLoadFloat3(&transform_.position_);
-    XMMATRIX matRot = XMMatrixRotationY(XMConvertToRadians(transform_.rotate_.y));
-    XMVECTOR vMove = XMVector3TransformCoord(vFront, matRot);
+    vPos = XMLoadFloat3(&transform_.position_);
+    matRot = XMMatrixRotationY(XMConvertToRadians(transform_.rotate_.y));
+    vMove = XMVector3TransformCoord(vFront, matRot);
 
     if (fstate == FISH_STATE::FISH_SWIMMING) {
-        
+
         old_pos = transform_.position_;
 
-        vPos = vPos + moveSpeed * vMove;
-        XMStoreFloat3(&transform_.position_, vPos);//ストア:書き込み(格納)
-        
+        if (!FishHit) {
+            vPos = vPos + moveSpeed * vMove;
+            XMStoreFloat3(&transform_.position_, vPos);//ストア:書き込み(格納)
+        }
+
         deltaTime = Timer::GetDeltaTime();
 
         if (nextRotation_y > transform_.rotate_.y) transform_.rotate_.y += (float)(rand() % 3 + 1);
         if (nextRotation_y < transform_.rotate_.y) transform_.rotate_.y -= (float)(rand() % 3 + 1);
-        
+
         if (nextTime > 0.0f)
         {
             nextTime -= 1.0f * deltaTime;
@@ -136,10 +141,15 @@ void Fish::OnCollision(GameObject* pTarget)
         }
     }
 
+    if (pTarget->GetObjectName() == "Fish")
+    {
+        FishHit = true;
+    }
+
     if (pTarget->GetObjectName() == "Aquariumtank")
     {
         nextRotation_y = transform_.rotate_.y + 180.0f;
-        transform_.rotate_.y +=16.0f;
+        transform_.rotate_.y += 16.0f;
         transform_.position_ = old_pos;
     }
 }

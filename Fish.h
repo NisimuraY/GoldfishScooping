@@ -41,5 +41,6 @@ private:
 	float nextRotation_y;
 	bool Hit;
 	bool Hit2;
+	bool FishHit;
 	FISH_STATE fstate;
 };
