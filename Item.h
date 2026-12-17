@@ -8,6 +8,13 @@ enum ITEM_TYPE
 	ITEM_TYPE_MAX
 };
 
+enum ITEM_STATE
+{
+	ITEM_IDLE,
+	ITEM_SWIMMING,
+	ITEM_STATE_MAX
+};
+
 class Item :
 	public GameObject
 {
@@ -28,10 +35,14 @@ public:
 	void Release() override;
 
 	void OnCollision(GameObject* pTarget);
+
+	void GetItem();
+
 private:
 	int hModel_Clock;
 	int hModel_Poi;
 	bool PlayerHit;
 	ITEM_TYPE Item_Type;
+	ITEM_STATE Item_State;
 };
 

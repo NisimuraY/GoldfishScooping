@@ -129,7 +129,7 @@ void Fish::OnCollision(GameObject* pTarget)
 
                 transform_.position_ = {
                     fishposition.x/* + (fishCount % 5) - 3*/,
-                    fishposition.y + fishCount * 5,
+                    fishposition.y + fishCount * 1+0.5f,
                     fishposition.z /*- (fishCount / 5)*/
                 };
             }
@@ -139,7 +139,8 @@ void Fish::OnCollision(GameObject* pTarget)
     if (pTarget->GetObjectName() == "Aquariumtank")
     {
         nextRotation_y = transform_.rotate_.y + 180.0f;
-        transform_.rotate_.y += 180.0f;
+        transform_.rotate_.y +=16.0f;
         transform_.position_ = old_pos;
     }
 }
+

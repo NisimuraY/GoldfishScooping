@@ -11,7 +11,7 @@ namespace
 
 Item::Item(GameObject* parent)
 	:GameObject(parent, "Clock"), hModel_Clock(-1), hModel_Poi(-1), PlayerHit(false),
-	Item_Type(static_cast<ITEM_TYPE>(rand() % ITEM_TYPE_MAX))
+	Item_Type(static_cast<ITEM_TYPE>(rand() % ITEM_TYPE_MAX)), Item_State(ITEM_STATE::ITEM_SWIMMING)
 {
 }
 
@@ -59,12 +59,17 @@ void Item::Update()
 	XMMATRIX matRot = XMMatrixRotationY(XMConvertToRadians(transform_.rotate_.y));
 	XMVECTOR vMove = XMVector3TransformCoord(vFront, matRot);
 
-	vPos = vPos + moveSpeed * vMove;
-	XMStoreFloat3(&transform_.position_, vPos);//ストア:書き込み(格納)
+	if (Item_State == ITEM_STATE::ITEM_SWIMMING) {
+		vPos = vPos + moveSpeed * vMove;
+		XMStoreFloat3(&transform_.position_, vPos);//ストア:書き込み(格納)
 
-	static float RotY = 0.0f;
-	transform_.rotate_.y += 2 * cosf(RotY);
-	RotY += 0.001f;
+		static float RotY = 0.0f;
+		transform_.rotate_.y += 2 * cosf(RotY);
+		RotY += 0.001f;
+	}
+
+	if (PlayerHit)GetItem();
+	if (transform_.position_.y > 15.0f)KillMe();
 }
 
 void Item::Draw()
@@ -97,19 +102,30 @@ void Item::OnCollision(GameObject* pTarget)
 		{
 			playScene->AddPlayTime(10.0f);
 			PlayerHit = true;
+			transform_.rotate_.y = 0;
 		}
 
 		if (Item_Type == ITEM_TYPE::ITEM_POI && !PlayerHit)
 		{
 			player->AddHitPoint(25.0f);
 			PlayerHit = true;
+			transform_.rotate_.y = 0;
 		}
-
-		KillMe();
+		//KillMe();
 	}
 
 	if (pTarget->GetObjectName() == "Aquariumtank")
 	{
 		transform_.rotate_.y += 180.0f;
 	}
+}
+
+void Item::GetItem()
+{
+	static float posY = 0.0f;
+	static float rotY = 0.0f;
+	static float timer = 3.0f;
+
+	transform_.position_.y += 0.3f;
+	transform_.rotate_.y += 45.0f;
 }

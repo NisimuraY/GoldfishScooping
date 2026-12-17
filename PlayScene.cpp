@@ -30,10 +30,10 @@ void PlayScene::Initialize()
 	}
 	Aquariumtank* pAquariumtank = Instantiate <Aquariumtank>(this);
 	
-	//for (int i = 0; i < 3; i++)
-	//{
-	//	Instantiate <Item>(this);
-	//}
+	for (int i = 0; i < 3; i++)
+	{
+		Instantiate <Item>(this);
+	}
 
 	UI* pUi = Instantiate <UI>(this);
 
@@ -70,7 +70,6 @@ void PlayScene::Update()
 //•`‰æ
 void PlayScene::Draw()
 {
-
 }
 
 //ŠJ•ú
