@@ -8,48 +8,22 @@
 
 namespace
 {
-	enum PLAYER_STATE
-	{
-		PLAYER_IDLE,
-		PLAYER_BRAKE,
-		PLAYER_SCOOP,
-		PLAYER_SCOOP2,
-		PLAYER_STATE_MAX
-	};
-
-	XMVECTOR vFront = { 0,0,1,0 };//ポイの前方向のベクトル
+	const XMVECTOR vFront = { 0,0,1,0 };//ポイの前方向のベクトル
 	const float moveSpeed = 0.2f;
-	const float CAM_HEIGHT_BIAS = 0.2f;//カメラの高さのバイアス
-	const float TPS_CAM_HEIGHT_BIAS = 6.0f;//三人称カメラの高さのバイアス
-	const float TPS_CAM_BACK_BIAS = 14.0;//三人称カメラの後方バイアス
-	enum CAM_TYPE
-	{
-		TPS_CAMROT,
-		TPS_CAM,
-		FIXED_CAM,
-		CAM_TYPE_MAX
-	};
-
-
-	float ScPosY;
-	bool scoop = false;
-
 	const float PI = 3.14159265f;
-
-	XMFLOAT3 old_pos;
-
-	float old_pos_y = 0.0f;
-	float old_pos_z = 0.0f;
-	float old_rot_x = 0.0f;
-
-	bool isHit;
-
 }
 
-PLAYER_STATE pstate = PLAYER_STATE::PLAYER_IDLE;
-
 Player::Player(GameObject* parent)
-	:GameObject(parent, "Player"), hModel_(-1), camType_(TPS_CAMROT)
+	: GameObject(parent, "Player"),
+	hModel_(-1),
+	camType_(TPS_CAMROT),
+	hitPoint_(100.0f),
+	pstate(PLAYER_IDLE),
+	scoopPosition_Y(0.0f),
+	isWallHit_(false),
+	oldPosition_({ 0.0f, 0.0f, 0.0f }),
+	oldPositionY_(0.0f),
+	oldRotationX_(0.0f)
 {
 }
 
@@ -70,7 +44,7 @@ void Player::Initialize()
 	};
 	AddCollider(collision2);
 	BoxCollider* collision3 = new BoxCollider{
-		XMFLOAT3{transform_.position_.x ,	
+		XMFLOAT3{transform_.position_.x ,
 				 transform_.position_.y,
 				 transform_.position_.z - 1.35f},
 		XMFLOAT3{1.6f,0.2f,0.5f}
@@ -92,18 +66,12 @@ void Player::Initialize()
 	AddCollider(collision5);
 
 	hModel_Brake = Model::Load("Poi_Brake.fbx");
-
-	HitPoint = 100.0f;
-
-	pstate = PLAYER_STATE::PLAYER_IDLE;
-	ScPosY = 0.0f;
-
 	hModel_Owan = Model::Load("Owan.fbx");
-	
-	transform_.position_ = { 3.0f,4.1f,-10.0f };
+
+	transform_.position_ = { 3.0f,4.2f,-10.0f };
 	transform_.rotate_ = { 0.0f,0.0f,0.0f };
 	transform_.scale_ = { 0.6f,0.6f,0.6f };
-	
+
 	transform_Owan.position_ = { 0.0f,3.8f,0.0f };
 	transform_Owan.scale_ = { 4.0f,2.0f,2.0f };
 
@@ -111,183 +79,31 @@ void Player::Initialize()
 
 void Player::Update()
 {
+	UpdateIdle();
+	UpdateAction();
+	UpdateCamera();
+
 	if (Input::IsKeyDown(DIK_R))
 	{
-		transform_.position_ = { 3.0f,3.8f,-10.0f };
-		transform_.rotate_ = { 0.0f,0.0f,0.0f };
+		transform_.position_ = { 3.0f, 3.8f, -10.0f };
+		transform_.rotate_ = { 0.0f, 0.0f, 0.0f };
 	}
 
-	XMVECTOR vPos = XMLoadFloat3(&transform_.position_);
-	XMMATRIX matRot = XMMatrixRotationY(XMConvertToRadians(transform_.rotate_.y));
-	XMVECTOR vMove = XMVector3TransformCoord(vFront, matRot);
-
-	if (Input::IsKeyDown(DIK_C))
+	if (hitPoint_ <= 0.0f &&
+		pstate == PLAYER_STATE::PLAYER_IDLE)
 	{
-		camType_ = (camType_ + 1) % CAM_TYPE_MAX;
-	}
-
-	switch (camType_)
-	{
-	case TPS_CAM:
-	{
-		////三人称視点カメラ
-		//XMFLOAT3 camPos = { transform_.position_.x - 6.0f,
-		//					transform_.position_.y + 7.0f,
-		//					transform_.position_.z + 5.0f };//ポイの位置をカメラの位置にする
-
-		//camPos.y = camPos.y + TPS_CAM_HEIGHT_BIAS;
-		//camPos.z = camPos.z - TPS_CAM_BACK_BIAS;
-		//Camera::SetPosition(camPos);//カメラの位置をポイの位置にする
-		//Camera::SetTarget(XMFLOAT3{
-		//					transform_.position_.x - 6.0f,
-		//					transform_.position_.y,
-		//					transform_.position_.z + 5.0f });//カメラの位置をポイの位置にする
-
-		//三人称視点(回転)カメラ
-		XMFLOAT3 camPos = { transform_.position_.x,
-							transform_.position_.y,
-							transform_.position_.z };//ポイの位置をカメラの位置にする
-
-		XMVECTOR vCAM = { 0.0f,0.5f,-3.0f,0.0f };//カメラの位置をポイの位置より少し後ろにする
-
-		vCAM = XMVector3TransformCoord(vCAM, matRot);//ポイの回転をカメラに反映させる
-		XMStoreFloat3(&camPos, vPos + vCAM);//カメラの位置をポイの位置に反映させる
-		Camera::SetPosition(camPos);//カメラの位置をポイの位置にする
-
-		Camera::SetTarget(XMFLOAT3{
-					transform_.position_.x - 0.0f,
-					transform_.position_.y + 0.0f,
-					transform_.position_.z + 0.0f });//カメラの位置をポイの位置にする
-	}
-	break;
-
-	case TPS_CAMROT:
-	{
-		//三人称視点(回転)カメラ
-		XMFLOAT3 camPos = { transform_.position_.x,
-							transform_.position_.y,
-							transform_.position_.z };//ポイの位置をカメラの位置にする
-
-		XMVECTOR vCAM = { 0.0f,14.0f,-14.0f,0.0f };//カメラの位置をポイの位置より少し後ろにする
-
-		vCAM = XMVector3TransformCoord(vCAM, matRot);//ポイの回転をカメラに反映させる
-		XMStoreFloat3(&camPos, vPos + vCAM);//カメラの位置をポイの位置に反映させる
-		Camera::SetPosition(camPos);//カメラの位置をポイの位置にする
-
-		Camera::SetTarget(XMFLOAT3{
-					transform_.position_.x - 0.0f,
-					transform_.position_.y + 0.0f,
-					transform_.position_.z + 0.0f });//カメラの位置をポイの位置にする
-	}
-	break;
-
-	case FIXED_CAM:
-		//固定カメラ
-		SetFixedCam();
-	}
-
-
-	// すくい動作1のときだけ移動を制限する（SCOOP2中は水中で動かせる仕様）
-	if (pstate != PLAYER_STATE::PLAYER_SCOOP)
-	{
-		old_pos = transform_.position_;
-
-		if (Input::IsKey(DIK_LEFT))
-		{
-			transform_.rotate_.y -= 2.0f;
-		}
-		if (Input::IsKey(DIK_RIGHT))
-		{
-			transform_.rotate_.y += 2.0f;
-		}
-		if (Input::IsKey(DIK_UP))
-		{
-			vPos = vPos + moveSpeed * vMove;
-			XMStoreFloat3(&transform_.position_, vPos);//ストア:書き込み(格納)
-		}
-		if (Input::IsKey(DIK_DOWN))
-		{
-			vPos = vPos - moveSpeed * vMove;
-			XMStoreFloat3(&transform_.position_, vPos);//ストア:書き込み(格納)
-		}
-	}
-
-	// 待機中（PLAYER_IDLE）のときだけアクションを開始できるようにする
-	if (pstate == PLAYER_STATE::PLAYER_IDLE)
-	{
-		if (Input::IsKeyDown(DIK_S))
-		{
-			old_pos_y = transform_.position_.y;
-			old_pos_z = transform_.position_.z;
-			old_rot_x = transform_.rotate_.x;
-			pstate = PLAYER_STATE::PLAYER_SCOOP;
-		}
-		else if (Input::IsKeyDown(DIK_A))
-		{
-			old_pos_y = transform_.position_.y;
-			pstate = PLAYER_STATE::PLAYER_SCOOP2;
-		}
-	}
-
-	if (pstate == PLAYER_STATE::PLAYER_SCOOP)
-	{
-		float scoopSpeed = 0.5f * cosf(ScPosY);
-		XMVECTOR vPos = XMLoadFloat3(&transform_.position_);
-		vPos += vMove * scoopSpeed;
-
-		// 計算した座標を書き戻す
-		XMStoreFloat3(&transform_.position_, vPos);
-
-		// 上下の動きと傾き（元のまま）
-		transform_.position_.y -= 0.2f * cosf(ScPosY);
-		transform_.rotate_.x += cosf(ScPosY);
-
-		ScPosY += 0.1f;
-
-		if (ScPosY >= PI) {
-			ScPosY = 0.0f;
-			transform_.position_ = old_pos;
-			transform_.rotate_.x = old_rot_x;
-			pstate = PLAYER_STATE::PLAYER_IDLE;
-		}
-	}
-
-	if (pstate == PLAYER_STATE::PLAYER_SCOOP2)
-	{
-		if ((ScPosY <= PI / 2 && Input::IsKey(DIK_A))
-			|| (ScPosY >= PI / 2 && !(Input::IsKey(DIK_A))))
-		{
-			transform_.position_.y -= 0.3f * cosf(ScPosY);
-			ScPosY += 0.1f;
-		}
-
-		if (ScPosY <= PI / 2 && !(Input::IsKey(DIK_A)))
-		{
-			ScPosY += PI / 2;
-		}
-
-		if (ScPosY >= PI)
-		{
-			ScPosY = 0.0f;
-			transform_.position_.y = old_pos_y;
-			pstate = PLAYER_STATE::PLAYER_IDLE;
-		}
-	}
-
-	// 水中（SCOOP状態）のときだけHPを減らす
-	if (pstate == PLAYER_STATE::PLAYER_SCOOP || pstate == PLAYER_STATE::PLAYER_SCOOP2) {
-		if (HitPoint > 0) {
-			HitPoint -= 10.1f * Timer::GetDeltaTime();
-		}
-	}
-
-	if (HitPoint <= 0.0f && pstate == PLAYER_STATE::PLAYER_IDLE) {
 		pstate = PLAYER_STATE::PLAYER_BRAKE;
 	}
+
 	if (Input::IsKey(DIK_Q))
 	{
-		SceneManager* scene = dynamic_cast<SceneManager*>(FindObject("SceneManager"));
-		scene->ChangeScene(SCENE_ID_CLEAR);
+		SceneManager* scene =
+			dynamic_cast<SceneManager*>(FindObject("SceneManager"));
+
+		if (scene != nullptr)
+		{
+			scene->ChangeScene(SCENE_ID_CLEAR);
+		}
 	}
 }
 
@@ -311,18 +127,213 @@ void Player::OnCollision(GameObject* pTarget)
 {
 	if (pTarget->GetObjectName() == "Aquariumtank")
 	{
-		if (!Input::IsKeyDown(DIK_A) && !Input::IsKeyDown(DIK_S))
+		isWallHit_ = true;
+		if (pstate == PLAYER_SCOOP2)
 		{
-			transform_.position_ = old_pos;
+			// 高さは維持して、横方向だけ戻す
+			transform_.position_.x = previousPosition_.x;
+			transform_.position_.z = previousPosition_.z;
+		}
+		else if (pstate == PLAYER_IDLE)
+		{
+			transform_.position_ = previousPosition_;
 		}
 	}
+}
 
+void Player::UpdateIdle()
+{
+	if (pstate != PLAYER_IDLE)
+		return;
+
+	if (Input::IsKeyDown(DIK_S))
+	{
+		oldPosition_ = transform_.position_;
+		oldRotationX_ = transform_.rotate_.x;
+
+		pstate = PLAYER_SCOOP;
+	}
+	if (Input::IsKeyDown(DIK_A))
+	{
+		oldPositionY_ = transform_.position_.y;
+		scoopPosition_Y = 0.0f;
+
+		pstate = PLAYER_SCOOP2;
+	}
+}
+void Player::UpdateAction()
+{
+	UpdateMovement();
+
+	if (pstate == PLAYER_SCOOP)
+	{
+		UpdateScoop();
+	}
+	else if (pstate == PLAYER_SCOOP2)
+	{
+		UpdateScoop2();
+	}
+
+	// 水中にいる間HPを減らす
+	if (pstate == PLAYER_SCOOP ||
+		pstate == PLAYER_SCOOP2)
+	{
+		if (hitPoint_ > 0.0f)
+		{
+			hitPoint_ -= 10.1f * Timer::GetDeltaTime();
+		}
+	}
 }
 
 void Player::AddHitPoint(float HP)
 {
-	if (HitPoint + HP > 100.0f) HitPoint = 100.0f;
-	else HitPoint += HP;
+	if (hitPoint_ + HP > 100.0f) hitPoint_ = 100.0f;
+	else hitPoint_ += HP;
+}
+
+void Player::UpdateMovement()
+{
+	if (pstate == PLAYER_SCOOP)
+		return;
+
+	// 移動前の座標を保存（壁との衝突用）
+	previousPosition_ = transform_.position_;
+
+	XMVECTOR vPos = XMLoadFloat3(&transform_.position_);
+
+	XMMATRIX matRot = XMMatrixRotationY(
+		XMConvertToRadians(transform_.rotate_.y));
+
+	if (Input::IsKey(DIK_LEFT))
+		transform_.rotate_.y -= 2.0f;
+
+	if (Input::IsKey(DIK_RIGHT))
+		transform_.rotate_.y += 2.0f;
+
+	matRot = XMMatrixRotationY(
+		XMConvertToRadians(transform_.rotate_.y));
+
+	XMVECTOR vMove = XMVector3TransformCoord(vFront, matRot);
+
+	if (Input::IsKey(DIK_UP))
+		vPos += moveSpeed * vMove;
+
+	if (Input::IsKey(DIK_DOWN))
+		vPos -= moveSpeed * vMove;
+
+	XMStoreFloat3(&transform_.position_, vPos);
+}
+
+void Player::UpdateCamera()
+{
+	if (Input::IsKeyDown(DIK_C))
+	{
+		camType_ = static_cast<CAM_TYPE>(
+			(camType_ + 1) % CAM_TYPE_MAX
+			);
+	}
+
+	if (camType_ == FIXED_CAM)
+	{
+		SetFixedCam();
+		return;
+	}
+
+	XMVECTOR vPos = XMLoadFloat3(&transform_.position_);
+
+	XMMATRIX matRot = XMMatrixRotationY(
+		XMConvertToRadians(transform_.rotate_.y));
+
+	static XMVECTOR vCAM = { 0.0f, 14.0f, -14.0f, 0.0f };
+
+	if (camType_ == TPS_CAM)
+	{
+		vCAM = { 0.0f, 1.0f, -5.0f, 0.0f };
+	}
+	else if (camType_ == TPS_CAMROT)
+	{
+		vCAM = { 0.0f, 14.0f, -14.0f, 0.0f };
+	}
+
+	vCAM = XMVector3TransformCoord(vCAM, matRot);
+
+	XMFLOAT3 camPos;
+	XMStoreFloat3(&camPos, vPos + vCAM);
+
+	Camera::SetPosition(camPos);
+	Camera::SetTarget(transform_.position_);
+}
+
+void Player::UpdateScoop()
+{
+	float scoopSpeed = 0.5f * cosf(scoopPosition_Y);
+
+	XMVECTOR vPos = XMLoadFloat3(&transform_.position_);
+
+	XMMATRIX matRot = XMMatrixRotationY(
+		XMConvertToRadians(transform_.rotate_.y));
+
+	XMVECTOR vMove = XMVector3TransformCoord(vFront, matRot);
+
+	// 前進するときだけ壁判定を行う
+	if (scoopSpeed > 0.0f)
+	{
+		if (!isWallHit_)
+		{
+			vPos += vMove * scoopSpeed;
+		}
+	}
+	else
+	{
+		// 帰りの動作は壁判定に関係なく戻す
+		vPos += vMove * scoopSpeed;
+	}
+
+	XMStoreFloat3(&transform_.position_, vPos);
+
+	// 高さと傾きは壁にぶつかっていても反映
+	transform_.position_.y -= 0.2f * cosf(scoopPosition_Y);
+	transform_.rotate_.x += cosf(scoopPosition_Y);
+
+	scoopPosition_Y += 0.1f;
+
+	if (scoopPosition_Y >= PI)
+	{
+		scoopPosition_Y = 0.0f;
+		//transform_.position_.x = oldPosition_.x;
+		//transform_.position_.z = oldPosition_.z;
+		//transform_.position_.y = oldPosition_.y;
+		transform_.rotate_.x = oldRotationX_;
+
+		isWallHit_ = false;
+
+		pstate = PLAYER_STATE::PLAYER_IDLE;
+	}
+}
+void Player::UpdateScoop2()
+{
+	if ((scoopPosition_Y <= PI / 2 && Input::IsKey(DIK_A))
+		|| (scoopPosition_Y >= PI / 2 && !Input::IsKey(DIK_A)))
+	{
+		transform_.position_.y -= 0.3f * cosf(scoopPosition_Y);
+		scoopPosition_Y += 0.1f;
+	}
+
+	// Aキーを離したら戻り動作へ
+	if (scoopPosition_Y <= PI / 2 && !Input::IsKey(DIK_A))
+	{
+		scoopPosition_Y = PI / 2;
+	}
+
+	if (scoopPosition_Y >= PI)
+	{
+		scoopPosition_Y = 0.0f;
+
+		// 開始時の高さに戻す
+		transform_.position_.y = 4.2;
+
+		pstate = PLAYER_IDLE;
+	}
 }
 
 void Player::SetFixedCam()

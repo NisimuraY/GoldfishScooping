@@ -24,8 +24,6 @@ public:
 
     int GetFishCount() { return fishCount; }
 
-private:
-
     // 状態別更新
     void UpdateSwimming();
     void UpdateIdle();
@@ -38,12 +36,6 @@ private:
     static int fishCount;
 
     XMFLOAT3 old_pos = { 0.0f, 0.0f, 0.0f };
-
-    //XMVECTOR vPos;
-    //XMMATRIX matRot;
-    //XMVECTOR vMove;
-
-    //float deltaTime;
 
     float moveSpeed;
     float nextTime;

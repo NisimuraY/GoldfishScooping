@@ -1,49 +1,102 @@
 #pragma once
-#include "Engine/GameObject.h"
 
-class Player :
-	public GameObject
+#include "Engine/GameObject.h"
+#include "Engine/Model.h"
+
+enum PLAYER_STATE
+{
+    PLAYER_IDLE,
+    PLAYER_BRAKE,
+    PLAYER_SCOOP,
+    PLAYER_SCOOP2,
+    PLAYER_STATE_MAX
+};
+
+enum CAM_TYPE
+{
+    TPS_CAMROT,
+    TPS_CAM,
+    FIXED_CAM,
+    CAM_TYPE_MAX
+};
+
+class Player : public GameObject
 {
 public:
 
-	Player(GameObject* parent);
+    Player(GameObject* parent);
 
-	//初期化
-	void Initialize() override;
+    void Initialize() override;
+    void Update() override;
+    void Draw() override;
+    void Release() override;
+    void OnCollision(GameObject* pTarget) override;
 
-	//更新
-	void Update() override;
+    // 状態別更新
+    void UpdateIdle();
+    void UpdateAction();
 
-	//描画
-	void Draw() override;
+    // 座標取得
+    XMFLOAT3 GetPosition() const
+    {
+        return {
+            transform_.position_.x,
+            transform_.position_.y + 0.1f,
+            transform_.position_.z
+        };
+    }
 
-	//開放
-	void Release() override;
+    XMFLOAT3 GetOwanPosition() const
+    {
+        return {
+            transform_Owan.position_.x,
+            transform_Owan.position_.y + 1.0f,
+            transform_Owan.position_.z
+        };
+    }
 
-	void OnCollision(GameObject* pTarget);
-
-	XMFLOAT3 GetPosition()
-	{
-		return XMFLOAT3{ transform_.position_.x ,
-						 transform_.position_.y + 0.1f ,
-						 transform_.position_.z };
-	}
-	XMFLOAT3 GetOwanPosition()
-	{
-		return XMFLOAT3{ transform_Owan.position_.x ,
-						 transform_Owan.position_.y + 1.0f,
-						 transform_Owan.position_.z };
-	}
-
-	float GetHitPoint() { return HitPoint; }
-	void AddHitPoint(float HP);
+    // HP管理
+    float GetHitPoint() const { return hitPoint_; }
+    void AddHitPoint(float HP);
 
 private:
-	int hModel_;
-	int hModel_Brake;
-	int hModel_Owan;
-	int camType_;
-	float HitPoint;
-	void SetFixedCam();//固定カメラの処理
-	Transform transform_Owan;
+
+    // 更新処理
+    void UpdateMovement();
+    void UpdateCamera();
+
+    // すくい動作
+    void UpdateScoop();
+    void UpdateScoop2();
+
+    // カメラ
+    void SetFixedCam();
+
+private:
+
+    // モデル
+    int hModel_;
+    int hModel_Brake;
+    int hModel_Owan;
+
+    // カメラ
+    CAM_TYPE camType_;
+
+    // プレイヤー情報
+    float hitPoint_;
+    Transform transform_Owan;
+  
+    // プレイヤーの状態
+    PLAYER_STATE pstate;
+
+    // アクション管理
+    float scoopPosition_Y;
+
+    bool isWallHit_;
+    XMFLOAT3 previousPosition_;
+
+    // 前回の座標・回転
+    XMFLOAT3 oldPosition_;
+    float oldPositionY_;
+    float oldRotationX_;
 };
