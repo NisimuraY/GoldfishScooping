@@ -31,6 +31,9 @@ public:
 	void OnCollision(GameObject* pTarget);
 
 	int SetFishCount() { return fishCount; }
+
+	void Swimming_Update();
+	void Idle_Update();
 private:
 	int hModel_;
 	int fishTexture_ = Model::Load("Goldfish.fbx");
