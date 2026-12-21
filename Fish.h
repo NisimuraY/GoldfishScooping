@@ -42,5 +42,6 @@ private:
 	bool Hit;
 	bool Hit2;
 	bool FishHit;
+	int DepthRank;
 	FISH_STATE fstate;
 };

@@ -18,7 +18,8 @@ int Fish::fishCount = 0;
 
 Fish::Fish(GameObject* parent)
     :GameObject(parent, "Fish"), hModel_(-1), moveSpeed(0.1f), nextTime(0.0f), nextRotation_y(0.0f),
-    old_pos({ 0.0f,0.0f,0.0f }), Hit(false), Hit2(false), FishHit(false), fstate(FISH_STATE::FISH_SWIMMING)
+    old_pos({ 0.0f,0.0f,0.0f }), Hit(false), Hit2(false), FishHit(false), DepthRank(rand() % 4),
+    fstate(FISH_STATE::FISH_SWIMMING)
 {
 }
 
@@ -26,15 +27,15 @@ void Fish::Initialize()
 {
     //hModel_ = Model::Load("Fish.fbx");
     hModel_ = fishTexture_;
-    BoxCollider* collision = new BoxCollider(transform_.position_, XMFLOAT3{ 1.0f,1.0f,1.0f });
+    BoxCollider* collision = new BoxCollider(transform_.position_, XMFLOAT3{ 0.5f, 0.5f, 0.5f});
     AddCollider(collision);
 
     //transform_.position_ = { -3.0f,3.0f,0.0f };
     transform_.position_.x = (float)(rand() % 30 - 15);
-    transform_.position_.y = 2.8f + (float)(rand() % 40 - 20) / 100.0f;
+    transform_.position_.y = 1.5f + (0.6f * DepthRank);
     transform_.position_.z = (float)(rand() % 30 - 15);
 
-    transform_.scale_ = { 0.6f,0.6f,0.6f };
+    transform_.scale_ = { 0.5f, 0.5f, 0.5f };
 
     transform_.rotate_.y = (float)(rand() % 360);
 
@@ -55,10 +56,10 @@ void Fish::Update()
 
         old_pos = transform_.position_;
 
-        if (!FishHit) {
+        //if (!FishHit) {
             vPos = vPos + moveSpeed * vMove;
             XMStoreFloat3(&transform_.position_, vPos);//ストア:書き込み(格納)
-        }
+        //}
 
         deltaTime = Timer::GetDeltaTime();
 
@@ -82,6 +83,16 @@ void Fish::Update()
                 moveSpeed = (float)(rand() % 8 + 10) / 100.0f;
             }
         }
+
+        if (transform_.position_.y >= 1.5f + (0.6f * DepthRank))
+        {
+            transform_.position_.y -= 0.05f;
+        }
+        if (transform_.position_.y < 1.5f + (0.6f * DepthRank))
+        {
+            transform_.position_.y += 0.05f;
+        }
+
     }
 }
 
@@ -144,6 +155,8 @@ void Fish::OnCollision(GameObject* pTarget)
     if (pTarget->GetObjectName() == "Fish")
     {
         FishHit = true;
+        DepthRank = rand() % 4;
+        transform_.position_ = old_pos;
     }
 
     if (pTarget->GetObjectName() == "Aquariumtank")
@@ -153,4 +166,3 @@ void Fish::OnCollision(GameObject* pTarget)
         transform_.position_ = old_pos;
     }
 }
-
