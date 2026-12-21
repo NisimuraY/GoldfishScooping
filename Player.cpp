@@ -276,23 +276,23 @@ void Player::UpdateScoop()
 	XMVECTOR vMove = XMVector3TransformCoord(vFront, matRot);
 
 	// 前進するときだけ壁判定を行う
-	if (scoopSpeed > 0.0f)
-	{
+	//dif (scoopSpeed > 0.0f)
+	//{
 		if (!isWallHit_)
 		{
 			vPos += vMove * scoopSpeed;
 		}
-	}
-	else
-	{
-		// 帰りの動作は壁判定に関係なく戻す
-		vPos += vMove * scoopSpeed;
-	}
+	//}
+	//else
+	//{
+	//	// 帰りの動作は壁判定に関係なく戻す
+	//	vPos += vMove * scoopSpeed;
+	//}
 
 	XMStoreFloat3(&transform_.position_, vPos);
 
 	// 高さと傾きは壁にぶつかっていても反映
-	transform_.position_.y -= 0.2f * cosf(scoopPosition_Y);
+	transform_.position_.y -= 0.3f * cosf(scoopPosition_Y);
 	transform_.rotate_.x += cosf(scoopPosition_Y);
 
 	scoopPosition_Y += 0.1f;
@@ -300,14 +300,13 @@ void Player::UpdateScoop()
 	if (scoopPosition_Y >= PI)
 	{
 		scoopPosition_Y = 0.0f;
-		//transform_.position_.x = oldPosition_.x;
-		//transform_.position_.z = oldPosition_.z;
-		//transform_.position_.y = oldPosition_.y;
+
+		transform_.position_.y = oldPosition_.y;
 		transform_.rotate_.x = oldRotationX_;
 
 		isWallHit_ = false;
 
-		pstate = PLAYER_STATE::PLAYER_IDLE;
+		pstate = PLAYER_IDLE;
 	}
 }
 void Player::UpdateScoop2()

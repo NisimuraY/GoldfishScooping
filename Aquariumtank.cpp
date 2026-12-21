@@ -41,7 +41,7 @@ void Aquariumtank::Initialize()
 
 	hModel_Water = Model::Load("water.fbx");
 	transform_.position_ = { 0.0f,0.0f,0.0f };
-	transform_.scale_ = { 60.0f,4.0f,45.0f };
+	transform_.scale_ = { 60.0f,3.0f,45.0f };
 	transform_water.position_ = { 0.0f,0.0f,0.0f };
 	transform_water.scale_ = { 18.0f,6.0f,20.0f };
 
