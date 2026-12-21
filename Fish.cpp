@@ -7,11 +7,7 @@
 namespace
 {
     XMVECTOR vFront = { 0,0,1,0 };//金魚の前方向のベクトル
-    XMFLOAT3 fishposition;
-    float deltaTime = 0.0f;
-    XMVECTOR vPos;
-    XMMATRIX matRot;
-    XMVECTOR vMove;
+
 }
 
 int Fish::fishCount = 0;
@@ -21,14 +17,14 @@ Fish::Fish(GameObject* parent)
     moveSpeed((float)(rand() % 8 + 10) / 100.0f), 
     nextTime((float)(rand() % 300 + 100) / 100.0f),
     nextRotation_y((float)(rand() % 360)),
-    old_pos({ 0.0f,0.0f,0.0f }), Hit(false), Hit2(false), FishHit(false), DepthRank(rand() % 4),
+    old_pos({ 0.0f,0.0f,0.0f }), isCaught(false), isCatchKey(false), isFishCollided(false), 
+    DepthRank(rand() % 4),
     fstate(FISH_STATE::FISH_SWIMMING)
 {
 }
 
 void Fish::Initialize()
 {
-    //hModel_ = Model::Load("Fish.fbx");
     hModel_ = fishTexture_;
     BoxCollider* collision = new BoxCollider(transform_.position_, XMFLOAT3{ 0.6f, 0.6f, 0.6f});
     AddCollider(collision);
@@ -47,17 +43,15 @@ void Fish::Initialize()
 
 void Fish::Update()
 {
-    vPos = XMLoadFloat3(&transform_.position_);
-    matRot = XMMatrixRotationY(XMConvertToRadians(transform_.rotate_.y));
-    vMove = XMVector3TransformCoord(vFront, matRot);
+    switch (fstate)
+    {
+    case FISH_STATE::FISH_SWIMMING:
+        UpdateSwimming();
+        break;
 
-    if (fstate == FISH_STATE::FISH_SWIMMING)
-    {
-        Swimming_Update();
-    }
-    if (fstate == FISH_STATE::FISH_IDLE)
-    {
-        Idle_Update();
+    case FISH_STATE::FISH_IDLE:
+        UpdateIdle();
+        break;
     }
 }
 
@@ -73,58 +67,74 @@ void Fish::Release()
 
 void Fish::OnCollision(GameObject* pTarget)
 {
-    Player* player = dynamic_cast<Player*>(FindObject("Player"));
-
     if (pTarget->GetObjectName() == "Player")
     {
-        if (!Hit)
+        Player* player = dynamic_cast<Player*>(pTarget);
+
+        if (player == nullptr) return;
+
+        // 泳いでいる魚だけ捕獲状態にする
+        if (fstate == FISH_STATE::FISH_SWIMMING)
         {
             fstate = FISH_STATE::FISH_IDLE;
-            Hit = true;
-            // プレイヤーの位置を保存
+            isCaught = true;
+
             transform_.position_ = player->GetPosition();
+            transform_.rotate_.z = 90.0f;
         }
     }
-
+    
     if (pTarget->GetObjectName() == "Fish")
     {
-        FishHit = true;
-        DepthRank = rand() % 4;
-        transform_.position_ = old_pos;
-        nextRotation_y = transform_.rotate_.y + 180.0f;
-        transform_.rotate_.y += 16.0f;
+        if (fstate == FISH_STATE::FISH_SWIMMING)
+        {
+            isFishCollided = true;
+            DepthRank = rand() % 4;
+            transform_.position_ = old_pos;
+            nextRotation_y = transform_.rotate_.y + 180.0f;
+            transform_.rotate_.y += 16.0f;
+        }
     }
-
+    
     if (pTarget->GetObjectName() == "Aquariumtank")
     {
         nextRotation_y = transform_.rotate_.y + (float)(rand() % 161 + 100);
+
         transform_.rotate_.y += 16.0f;
         transform_.position_ = old_pos;
     }
 }
 
-void Fish::Swimming_Update()
+void Fish::UpdateSwimming()
 {
+    float deltaTime = Timer::GetDeltaTime();
+
     old_pos = transform_.position_;
 
-    vPos = vPos + moveSpeed * vMove;
-    XMStoreFloat3(&transform_.position_, vPos);//ストア:書き込み(格納)
+    // 移動方向の計算
+    XMVECTOR vPos = XMLoadFloat3(&transform_.position_);
+    XMMATRIX matRot = XMMatrixRotationY(
+        XMConvertToRadians(transform_.rotate_.y));
 
-    deltaTime = Timer::GetDeltaTime();
+    XMVECTOR vMove = XMVector3TransformCoord(vFront, matRot);
 
-    if (nextRotation_y > transform_.rotate_.y) transform_.rotate_.y += (float)(rand() % 3 + 1);
-    if (nextRotation_y < transform_.rotate_.y) transform_.rotate_.y -= (float)(rand() % 3 + 1);
+    // 移動
+    vPos += moveSpeed * vMove;
+    XMStoreFloat3(&transform_.position_, vPos);
 
-    if (nextTime > 0.0f)
-    {
-        nextTime -= 1.0f * deltaTime;
-    }
+    // 回転
+    if (nextRotation_y > transform_.rotate_.y)
+        transform_.rotate_.y += (float)(rand() % 3 + 1);
+    else if (nextRotation_y < transform_.rotate_.y)
+        transform_.rotate_.y -= (float)(rand() % 3 + 1);
+
+    // 速度管理
+    nextTime -= deltaTime;
+
     if (nextTime <= 0.0f)
     {
-        if (moveSpeed > 0.05f)
-        {
-            moveSpeed -= 0.05f * deltaTime;
-        }
+        moveSpeed -= 0.05f * deltaTime;
+
         if (moveSpeed <= 0.05f)
         {
             nextRotation_y = (float)(rand() % 360);
@@ -133,48 +143,34 @@ void Fish::Swimming_Update()
         }
     }
 
+    // 高さ調整
     float targetY = 1.5f + (0.6f * DepthRank);
     float diff = targetY - transform_.position_.y;
 
     if (fabsf(diff) <= 0.01f)
     {
         transform_.position_.y = targetY;
-        FishHit = false;
+        isFishCollided = false;
     }
     else
     {
         transform_.position_.y += diff * 5.0f * deltaTime;
     }
-
 }
 
-void Fish::Idle_Update()
+void Fish::UpdateIdle()
 {
     Player* player = dynamic_cast<Player*>(FindObject("Player"));
 
-    if (Hit && !Hit2)
-    {
-        transform_.position_ = player->GetPosition();
-        transform_.rotate_.z = 90.0f;
-    }
+    if (player == nullptr) return;
+
+    // プレイヤーに追従
+    transform_.position_ = player->GetPosition();
+    transform_.rotate_.z = 90.0f;
 
     if (Input::IsKey(DIK_D))
     {
-        Hit2 = true;
-    }
-    else
-    {
-        Hit2 = false;
-    }
-
-    if (Hit && Hit2)
-    {
-        fishCount += 1;
+        fishCount++;
         KillMe();
-        //transform_.position_ = {
-        //    fishposition.x/* + (fishCount % 5) - 3*/,
-        //    fishposition.y + fishCount * 1+0.5f,
-        //    fishposition.z /*- (fishCount / 5)*/
-        //};
     }
 }

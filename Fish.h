@@ -1,50 +1,59 @@
 #pragma once
+
 #include "Engine/Model.h"
 #include "Engine/GameObject.h"
 
 enum FISH_STATE
 {
-	FISH_IDLE,
-	FISH_SWIMMING,
-	FISH_STATE_MAX
+    FISH_IDLE,
+    FISH_SWIMMING,
+    FISH_STATE_MAX
 };
 
-class Fish :
-	public GameObject
+class Fish : public GameObject
 {
 public:
 
-	Fish(GameObject* parent);
+    Fish(GameObject* parent);
 
-	//初期化
-	void Initialize() override;
+    void Initialize() override;
+    void Update() override;
+    void Draw() override;
+    void Release() override;
+    void OnCollision(GameObject* pTarget) override;
 
-	//更新
-	void Update() override;
+    int GetFishCount() { return fishCount; }
 
-	//描画
-	void Draw() override;
-
-	//開放
-	void Release() override;
-
-	void OnCollision(GameObject* pTarget);
-
-	int SetFishCount() { return fishCount; }
-
-	void Swimming_Update();
-	void Idle_Update();
 private:
-	int hModel_;
-	int fishTexture_ = Model::Load("Goldfish.fbx");
-	static int fishCount;
-	XMFLOAT3 old_pos;
-	float moveSpeed;
-	float nextTime;
-	float nextRotation_y;
-	bool Hit;
-	bool Hit2;
-	bool FishHit;
-	int DepthRank;
-	FISH_STATE fstate;
+
+    // 状態別更新
+    void UpdateSwimming();
+    void UpdateIdle();
+
+private:
+
+    int hModel_;
+    int fishTexture_ = Model::Load("Goldfish.fbx");
+
+    static int fishCount;
+
+    XMFLOAT3 old_pos = { 0.0f, 0.0f, 0.0f };
+
+    //XMVECTOR vPos;
+    //XMMATRIX matRot;
+    //XMVECTOR vMove;
+
+    //float deltaTime;
+
+    float moveSpeed;
+    float nextTime;
+    float nextRotation_y;
+
+    bool isCaught;       // プレイヤーに捕まったか
+    bool isCatchKey;     // 捕獲キーが押されているか
+    bool isFishCollided; // 魚同士が衝突したか
+
+    int DepthRank;
+
+    FISH_STATE fstate;
 };

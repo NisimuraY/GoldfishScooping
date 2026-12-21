@@ -69,7 +69,7 @@ void UI::Update()
 	Fish* fish = dynamic_cast<Fish*>(FindObject("Fish"));
 	PlayScene* playScene = dynamic_cast<PlayScene*>(FindObject("PlayScene"));
 
-	number_height = fish->SetFishCount();
+	number_height = fish->GetFishCount();
 
 	consumptionHP = player->GetHitPoint();
 	restHP = FullHP * (consumptionHP / 100);
