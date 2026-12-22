@@ -11,8 +11,6 @@
 #include "Engine/Input.h"
 #include "Engine/SceneManager.h"
 
-#include <time.h>
-
 //コンストラクタ
 PlayScene::PlayScene(GameObject * parent)
 	: GameObject(parent, "PlayScene")
@@ -42,7 +40,7 @@ void PlayScene::Initialize()
 	
 	Timer::Initialize();
 
-	PlayTime = 161.0f;
+	PlayTime = 61.0f;
 }
 
 //更新
