@@ -56,7 +56,7 @@ void Aquariumtank::Draw()
 	Model::SetTransform(hModel_, transform_);
 	Model::Draw(hModel_);
 	Model::SetTransform(hModel_Water, transform_water);
-	//Model::Draw(hModel_Water);
+	Model::Draw(hModel_Water);
 }
 
 void Aquariumtank::Release()

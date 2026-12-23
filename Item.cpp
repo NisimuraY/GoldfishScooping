@@ -111,7 +111,6 @@ void Item::OnCollision(GameObject* pTarget)
 			PlayerHit = true;
 			transform_.rotate_.y = 0;
 		}
-		//KillMe();
 	}
 
 	if (pTarget->GetObjectName() == "Aquariumtank")

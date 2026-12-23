@@ -48,11 +48,6 @@ void PlayScene::Update()
 {
 	Timer::Update();
 
-	if (Input::IsKeyDown(DIK_F))
-	{
-		Instantiate <Item>(this);
-	}
-
 	// PlayTime‚Í–ˆ•b1‚¸‚ÂŒ¸‚ç‚·
 	if (PlayTime > 0.0f) {
 		PlayTime -= 1.0f * Timer::GetDeltaTime();

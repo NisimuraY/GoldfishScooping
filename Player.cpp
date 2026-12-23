@@ -275,19 +275,14 @@ void Player::UpdateScoop()
 
 	XMVECTOR vMove = XMVector3TransformCoord(vFront, matRot);
 
-	// 前進するときだけ壁判定を行う
-	//dif (scoopSpeed > 0.0f)
-	//{
+	if (scoopSpeed > 0.0f)
+	{
 		if (!isWallHit_)
 		{
 			vPos += vMove * scoopSpeed;
 		}
-	//}
-	//else
-	//{
-	//	// 帰りの動作は壁判定に関係なく戻す
-	//	vPos += vMove * scoopSpeed;
-	//}
+	}
+
 
 	XMStoreFloat3(&transform_.position_, vPos);
 

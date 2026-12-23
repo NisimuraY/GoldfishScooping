@@ -37,8 +37,6 @@ void UI::Initialize()
 	hPic_HPBar = Image::Load("HPBar.png");
 	hPic_Clock = Image::Load("Clock.png");
 
-	assert(hNumberPic_OncePlace >= 0);
-
 	number_height = 0;
 	restHP = 0.0f;
 
